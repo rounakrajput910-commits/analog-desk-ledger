@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Analog Desk Ledger — Goal Planner &amp; Chronometer</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Classic Archival Typography: Playfair Display, Lora & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F1E7',
+            cardstock: '#EFE8D8',
+            paper: '#FAF7F0',
+            espresso: '#2B241D',
+            sepia: '#5A4E42',
+            muted: '#847769',
+            brass: '#9A6B2F',
+            sage: '#4D6654',
+            crimson: '#8F3B32',
+            hairline: '#D4C8B4'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-parchment: #F6F1E7;
+      --bg-cardstock: #EFE8D8;
+      --bg-paper: #FAF7F0;
+      --ink-espresso: #2B241D;
+      --ink-sepia: #5A4E42;
+      --ink-muted: #847769;
+      --accent-brass: #9A6B2F;
+      --accent-sage: #4D6654;
+      --accent-crimson: #8F3B32;
+      --border-hairline: #D4C8B4;
+      --rule-line: #E4DAC8;
+    }
+
+    /* Theme 2: Archival Cotton (Crisp Ivory Vellum) */
+    body[data-theme="cotton"] {
+      --bg-parchment: #F4F3EF;
+      --bg-cardstock: #E9E7E0;
+      --bg-paper: #FCFBF9;
+      --ink-espresso: #1F2224;
+      --ink-sepia: #474D52;
+      --ink-muted: #737B82;
+      --accent-brass: #8C642A;
+      --accent-sage: #3D5E4C;
+      --accent-crimson: #8F362E;
+      --border-hairline: #CFCBC0;
+      --rule-line: #E2DFD7;
+    }
+
+    /* Theme 3: Candlelight Study (Warm Espresso-Charcoal Dark Mode) */
+    body[data-theme="candlelight"] {
+      --bg-parchment: #181411;
+      --bg-cardstock: #231D18;
+      --bg-paper: #1E1915;
+      --ink-espresso: #EDE3D2;
+      --ink-sepia: #C4B59E;
+      --ink-muted: #8F816D;
+      --accent-brass: #D49B4B;
+      --accent-sage: #73997E;
+      --accent-crimson: #C95B4E;
+      --border-hairline: #3A3027;
+      --rule-line: #2D251E;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: var(--ink-espresso);
+      font-family: 'Lora', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Map Tailwind palette utilities dynamically to CSS theme variables */
+    .bg-parchment { background-color: var(--bg-parchment) !important; }
+    .bg-cardstock { background-color: var(--bg-cardstock) !important; }
+    .bg-cardstock\/70 { background-color: color-mix(in srgb, var(--bg-cardstock) 70%, transparent) !important; }
+    .bg-cardstock\/60 { background-color: color-mix(in srgb, var(--bg-cardstock) 60%, transparent) !important; }
+    .bg-cardstock\/55 { background-color: color-mix(in srgb, var(--bg-cardstock) 55%, transparent) !important; }
+    .bg-cardstock\/40 { background-color: color-mix(in srgb, var(--bg-cardstock) 40%, transparent) !important; }
+    .bg-paper { background-color: var(--bg-paper) !important; }
+    .bg-espresso { background-color: var(--ink-espresso) !important; }
+    .bg-brass { background-color: var(--accent-brass) !important; }
+    .bg-sage { background-color: var(--accent-sage) !important; }
+    .bg-crimson { background-color: var(--accent-crimson) !important; }
+    .bg-hairline { background-color: var(--border-hairline) !important; }
+
+    .text-espresso { color: var(--ink-espresso) !important; }
+    .text-sepia { color: var(--ink-sepia) !important; }
+    .text-muted { color: var(--ink-muted) !important; }
+    .text-paper { color: var(--bg-paper) !important; }
+    .text-brass { color: var(--accent-brass) !important; }
+    .text-sage { color: var(--accent-sage) !important; }
+    .text-crimson { color: var(--accent-crimson) !important; }
+
+    .border-espresso { border-color: var(--ink-espresso) !important; }
+    .border-hairline { border-color: var(--border-hairline) !important; }
+    .border-brass { border-color: var(--accent-brass) !important; }
+    .border-sage { border-color: var(--accent-sage) !important; }
+    .border-crimson { border-color: var(--accent-crimson) !important; }
+
+    .hover\:bg-espresso:hover { background-color: var(--ink-espresso) !important; }
+    .hover\:bg-brass:hover { background-color: var(--accent-brass) !important; }
+    .hover\:bg-cardstock:hover { background-color: var(--bg-cardstock) !important; }
+    .hover\:text-paper:hover { color: var(--bg-paper) !important; }
+    .hover\:text-espresso:hover { color: var(--ink-espresso) !important; }
+    .hover\:border-espresso:hover { border-color: var(--ink-espresso) !important; }
+
+    /* Subtle tactile paper fiber texture */
+    .paper-texture {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    }
+
+    /* Archival Double-Rule Card Frame */
+    .ledger-card {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 1px 0 rgba(43, 36, 29, 0.05);
+    }
+
+    .ledger-card-prominent {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--ink-espresso);
+      box-shadow: 2px 2px 0 rgba(43, 36, 29, 0.08);
+    }
+
+    /* Tactile Ink-Fill Square Checkbox */
+    .ink-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border: 1.5px solid var(--ink-espresso);
+      background-color: var(--bg-parchment);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      border-radius: 2px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .ink-checkbox:hover {
+      border-color: var(--accent-brass);
+    }
+
+    .ink-checkbox:active {
+      transform: scale(0.92);
+    }
+
+    .ink-checkbox:checked {
+      background-color: var(--ink-espresso);
+      border-color: var(--ink-espresso);
+    }
+
+    .ink-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 4.5px;
+      top: 1.2px;
+      width: 4.5px;
+      height: 9.5px;
+      border: solid var(--bg-paper);
+      border-width: 0 1.8px 1.8px 0;
+      transform: rotate(45deg);
+    }
+
+    /* Ruled Paper Scratchpad */
+    .ruled-scratchpad {
+      background-color: var(--bg-paper);
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        var(--rule-line) 27px,
+        var(--rule-line) 28px
+      );
+      line-height: 28px;
+      padding-top: 2px;
+    }
+
+    /* Strike-through & Sink State */
+    .task-done-text {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--accent-crimson);
+      text-decoration-thickness: 1.25px;
+    }
+
+    /* Brass Chronometer Bezel */
+    .brass-bezel {
+      background-color: var(--bg-cardstock);
+      border: 1px solid var(--accent-brass);
+      outline: 1px solid rgba(154, 107, 47, 0.28);
+      outline-offset: -4px;
+    }
+
+    /* Embossed Crimson Wax Seal Stamp */
+    .wax-seal-stamp {
+      border: 2px double var(--accent-crimson);
+      color: var(--accent-crimson);
+      transform: rotate(-3deg);
+      box-shadow: inset 0 0 0 1px rgba(143, 59, 50, 0.2);
+      animation: sealStampIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sealStampIn {
+      0% { transform: scale(1.35) rotate(-8deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-parchment);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hairline);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-brass);
+    }
+
+    /* Keyboard keycap badge */
+    .kbd-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-cardstock);
+      color: var(--ink-sepia);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 lg:pb-0 selection:bg-brass selection:text-paper" data-theme="parchment">
+  <div class="paper-texture" aria-hidden="true"></div>
+
+  <!-- Main Workspace Wrapper -->
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+
+    <!-- =====================================================================
+         TOP MASTHEAD
+         ===================================================================== -->
+    <header class="border-b-2 border-espresso pb-4 mb-5">
+      <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+        <!-- Brand Title & Subtitle -->
+        <div>
+          <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-brass mb-1">
+            <span>Personal Almanac &amp; Chronometer</span>
+            <span class="text-hairline">•</span>
+            <span id="masthead-date" class="text-sepia font-medium">Loading date...</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-espresso">
+            The Analog Desk Ledger
+          </h1>
+        </div>
+
+        <!-- Live Stats, Paper Stock Switcher, Tactile Toggles & Primary View Switcher -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Quick Telemetry Pill -->
+          <div class="flex items-center gap-3 bg-cardstock border border-hairline px-3 py-1.5 font-mono text-xs rounded-sm">
+            <div>
+              <span class="text-[10px] uppercase text-muted block leading-tight">Daily Ledger</span>
+              <span id="stat-daily-pct" class="font-bold text-espresso">0% (0/0)</span>
+            </div>
+            <div class="h-6 w-[1px] bg-hairline"></div>
+            <div>
+              <span class="text-[10px] uppercase text-muted block leading-tight">Focus Logged</span>
+              <span id="stat-focus-mins" class="font-bold text-brass">0 mins</span>
+            </div>
+          </div>
+
+          <!-- 3-Way Paper Stock & Candlelight Swatch Switcher -->
+          <div class="flex items-center gap-1.5 bg-paper border border-hairline px-2.5 py-1.5 rounded-sm" title="Select Paper Stock & Lighting Theme">
+            <span class="font-mono text-[10px] uppercase text-muted mr-0.5 hidden sm:inline">Paper</span>
+            <button
+              type="button"
+              id="theme-btn-parchment"
+              onclick="setPaperTheme('parchment')"
+              title="Daylight Parchment"
+              class="w-4 h-4 rounded-full border border-espresso bg-[#F6F1E7] transition-transform hover:scale-110"
+              aria-label="Daylight Parchment theme"
+            ></button>
+            <button
+              type="button"
+              id="theme-btn-cotton"
+              onclick="setPaperTheme('cotton')"
+              title="Archival Cotton Vellum"
+              class="w-4 h-4 rounded-full border border-hairline bg-[#FCFBF9] transition-transform hover:scale-110"
+              aria-label="Archival Cotton theme"
+            ></button>
+            <button
+              type="button"
+              id="theme-btn-candlelight"
+              onclick="setPaperTheme('candlelight')"
+              title="Candlelight Study (Dark Mode)"
+              class="w-4 h-4 rounded-full border border-hairline bg-[#1E1915] transition-transform hover:scale-110"
+              aria-label="Candlelight Study theme"
+            ></button>
+          </div>
+
+          <!-- Pen Audio Toggle -->
+          <button
+            id="btn-toggle-audio"
+            onclick="togglePenAudio()"
+            title="Toggle synthesized fountain-pen scratch sound when checking off tasks"
+            class="flex items-center gap-1.5 px-2.5 py-2 border border-hairline bg-paper hover:border-espresso font-mono text-[11px] text-sepia transition-colors rounded-sm"
+          >
+            <span id="audio-dot" class="w-2 h-2 rounded-full bg-sage"></span>
+            <span>Pen Audio</span>
+          </button>
+
+          <!-- Focus Zen Mode Toggle -->
+          <button
+            id="btn-toggle-zen"
+            onclick="toggleZenMode()"
+            title="Hide long-term horizons to focus solely on today's tasks and chronometer"
+            class="flex items-center gap-1.5 px-2.5 py-2 border border-hairline bg-paper hover:border-espresso font-mono text-[11px] text-sepia transition-colors rounded-sm"
+          >
+            <span id="zen-dot" class="w-2 h-2 rounded-full bg-hairline"></span>
+            <span>Zen Mode</span>
+          </button>
+
+          <!-- Primary View Tabs -->
+          <nav class="flex border border-espresso bg-paper rounded-sm overflow-hidden" aria-label="Primary Workspace Views">
+            <button
+              id="tab-view-blotter"
+              onclick="switchWorkspaceView('blotter')"
+              class="px-3.5 py-2 font-mono text-xs uppercase tracking-wider bg-espresso text-paper transition-colors"
+            >
+              Desk Blotter
+            </button>
+            <button
+              id="tab-view-records"
+              onclick="switchWorkspaceView('records')"
+              class="px-3.5 py-2 font-mono text-xs uppercase tracking-wider bg-paper text-espresso hover:bg-cardstock transition-colors"
+            >
+              Records &amp; Archive
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Subtle Keyboard & Inline Syntax Shortcut Bar -->
+      <div class="mt-3 pt-2.5 border-t border-hairline/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted font-mono">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span><kbd class="kbd-hint">N</kbd> New task</span>
+          <span><kbd class="kbd-hint">Space</kbd> Start/Pause timer</span>
+          <span><kbd class="kbd-hint">! Task</kbd> Pin priority</span>
+          <span><kbd class="kbd-hint">Task ~2</kbd> Target 2 Pomodoros</span>
+        </div>
+        <div class="italic font-serif text-xs text-sepia">
+          "Order in the ledger brings quietude to the mind."
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         VIEW 1: ASYMMETRIC "DESK BLOTTER" WORKSPACE
+         ===================================================================== -->
+    <div id="workspace-blotter" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+      <!-- LEFT PRIMARY COLUMN (55% -> 7 of 12 cols on lg): Daily Action & Reflection -->
+      <div id="blotter-left-col" class="lg:col-span-7 space-y-6">
+
+        <!-- DAILY LEDGER CARD -->
+        <section class="ledger-card-prominent p-5 sm:p-6 rounded-sm relative">
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold uppercase tracking-widest text-crimson">Today's Docket</span>
+                <span id="daily-date-badge" class="font-mono text-[11px] text-muted bg-cardstock px-2 py-0.5 border border-hairline rounded-sm"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 mt-0.5">
+                <h2 class="font-display text-2xl font-bold text-espresso">Daily Ledger</h2>
+                <!-- Embossed Wax Seal Stamp (Shown at 100% completion with >= 1 task) -->
+                <div id="folio-fulfilled-seal" class="hidden wax-seal-stamp px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] rounded-sm select-none">
+                  ✦ Folio Fulfilled
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- One-Click Morning Triage Drawer Trigger -->
+              <button
+                type="button"
+                onclick="openMorningTriageModal()"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-paper border border-espresso text-espresso hover:bg-espresso hover:text-paper font-mono text-[11px] transition-colors rounded-sm"
+                title="Pull tasks from Weekly Targets or yesterday's unfinished items into today's docket"
+              >
+                <span>☀ Morning Triage</span>
+              </button>
+
+              <!-- Smart Roll-Over Missed Tasks Button (shown dynamically when available) -->
+              <button
+                id="btn-rollover-missed"
+                onclick="rollOverMissedFromLastRecord()"
+                class="hidden items-center gap-1.5 px-2.5 py-1.5 bg-cardstock border border-brass text-espresso hover:bg-brass hover:text-paper font-mono text-[11px] transition-colors rounded-sm"
+                title="Carry forward unfinished tasks from your most recent archived day"
+              >
+                <span id="rollover-label">↻ Roll Over (0)</span>
+              </button>
+
+              <!-- Completion Tally -->
+              <div class="text-right font-mono pl-1">
+                <span id="daily-tally-text" class="text-sm font-bold text-espresso">0 / 0</span>
+                <span id="daily-pct-sub" class="block text-[10px] text-muted">0% Complete</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimal Sage Progress Bar -->
+          <div class="w-full h-1.5 bg-cardstock border border-hairline mb-5 overflow-hidden rounded-sm">
+            <div id="daily-progress-fill" class="h-full bg-sage transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Quick-Add Daily Task Form (Supports '! Priority' and '~2 Pomodoro Estimate') -->
+          <form onsubmit="handleAddDailyTask(event)" class="mb-5 bg-cardstock/70 border border-hairline p-2.5 rounded-sm">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="daily-quick-input"
+                placeholder="Inscribe task... (Try '! Write draft ~2' for priority & 2 blocks)"
+                required
+                class="flex-1 bg-paper border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-sm text-espresso placeholder:italic placeholder:text-muted rounded-sm"
+              />
+              <select
+                id="daily-parent-select"
+                aria-label="Link to Monthly or Horizon goal"
+                class="sm:w-52 bg-paper border border-hairline focus:border-espresso focus:outline-none px-2.5 py-2 font-mono text-[11px] text-sepia truncate rounded-sm"
+              >
+                <option value="">↳ Link to parent goal...</option>
+              </select>
+              <button
+                type="submit"
+                class="px-4 py-2 bg-espresso text-paper hover:bg-brass border border-espresso hover:border-brass font-mono text-xs uppercase tracking-wider font-medium transition-colors shrink-0 rounded-sm"
+              >
+                + Add
+              </button>
+            </div>
+          </form>
+
+          <!-- Active Daily Tasks Container -->
+          <div>
+            <ul id="daily-active-list" class="space-y-2">
+              <!-- Populated via JS -->
+            </ul>
+
+            <!-- Completed Tasks Section ("Strike-through & Sink") -->
+            <div id="daily-completed-wrapper" class="hidden mt-5 pt-3 border-t border-dashed border-hairline">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-muted">
+                  Fulfilled Today (<span id="daily-completed-count">0</span>)
+                </span>
+                <button
+                  onclick="clearCompletedDailyTasks()"
+                  class="font-mono text-[10px] text-muted hover:text-crimson underline underline-offset-2"
+                >
+                  Clear Checked
+                </button>
+              </div>
+              <ul id="daily-completed-list" class="space-y-1.5">
+                <!-- Populated via JS -->
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- DAILY REFLECTIONS & GUIDED EVENING REVIEW CARD -->
+        <section class="ledger-card p-5 sm:p-6 rounded-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2.5 mb-3">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-sage block">Marginalia &amp; Review</span>
+              <h2 class="font-display text-xl font-bold text-espresso">Daily Reflections</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Toggle between Freeform Ruled Paper & 3-Prompt Guided Review -->
+              <button
+                type="button"
+                id="btn-toggle-guided-review"
+                onclick="toggleGuidedReviewMode()"
+                class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 bg-paper border border-hairline hover:border-espresso text-sepia transition-colors rounded-sm"
+              >
+                Guided Prompts
+              </button>
+              <span id="reflection-save-status" class="font-mono text-[11px] text-muted italic">Saved</span>
+              <button
+                onclick="snapshotTodayRecord(true)"
+                class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cardstock border border-espresso text-espresso hover:bg-espresso hover:text-paper transition-colors rounded-sm"
+              >
+                Archive Snapshot
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode A: Freeform Ruled Scratchpad -->
+          <div id="reflection-freeform-panel">
+            <textarea
+              id="daily-reflection-input"
+              rows="5"
+              placeholder="Record end-of-day observations, gratitude, or lessons learned today..."
+              class="w-full ruled-scratchpad border border-hairline focus:border-espresso focus:outline-none px-3 font-serif text-sm text-espresso resize-y rounded-sm"
+            ></textarea>
+          </div>
+
+          <!-- Mode B: Structured 3-Prompt Evening Closeout -->
+          <div id="reflection-guided-panel" class="hidden space-y-3">
+            <div>
+              <label for="guided-win-input" class="block font-mono text-[10px] uppercase tracking-wider text-sage mb-1">
+                I. Key Win or Meaningful Progress Today
+              </label>
+              <input
+                type="text"
+                id="guided-win-input"
+                placeholder="What moved the needle forward today?"
+                class="w-full bg-cardstock/60 border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-xs text-espresso rounded-sm"
+              />
+            </div>
+            <div>
+              <label for="guided-lesson-input" class="block font-mono text-[10px] uppercase tracking-wider text-brass mb-1">
+                II. Bottleneck, Friction, or Lesson Learned
+              </label>
+              <input
+                type="text"
+                id="guided-lesson-input"
+                placeholder="What slowed you down or deserves adjustment?"
+                class="w-full bg-cardstock/60 border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-xs text-espresso rounded-sm"
+              />
+            </div>
+            <div>
+              <label for="guided-tomorrow-input" class="block font-mono text-[10px] uppercase tracking-wider text-crimson mb-1">
+                III. First Unambiguous Step Tomorrow Morning
+              </label>
+              <input
+                type="text"
+                id="guided-tomorrow-input"
+                placeholder="What will you begin immediately upon sitting at the desk?"
+                class="w-full bg-cardstock/60 border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-xs text-espresso rounded-sm"
+              />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT CONTEXT & CHRONOMETER COLUMN (45% -> 5 of 12 cols on lg) -->
+      <aside id="blotter-right-col" class="lg:col-span-5 space-y-6">
+
+        <!-- POMODORO CHRONOMETER CARD -->
+        <section class="ledger-card-prominent p-5 sm:p-6 rounded-sm">
+          <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-brass block">Desk Chronometer</span>
+              <h2 class="font-display text-xl font-bold text-espresso">Pomodoro Timer</h2>
+            </div>
+            <div class="text-right font-mono">
+              <span class="text-[10px] uppercase text-muted block">Today's Blocks</span>
+              <span id="chrono-sessions-today" class="text-sm font-bold text-espresso">0</span>
+              <span class="text-[11px] text-muted">(<span id="chrono-mins-today">0</span>m)</span>
+            </div>
+          </div>
+
+          <!-- Mode Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 mb-4 font-mono text-xs">
+            <button
+              id="chrono-tab-focus"
+              onclick="setChronoMode('focus')"
+              class="chrono-mode-tab py-1.5 px-2 border border-espresso bg-espresso text-paper text-center transition-colors rounded-sm"
+            >
+              Focus <span id="tab-label-focus">25m</span>
+            </button>
+            <button
+              id="chrono-tab-short"
+              onclick="setChronoMode('short')"
+              class="chrono-mode-tab py-1.5 px-2 border border-hairline bg-cardstock text-sepia hover:border-espresso text-center transition-colors rounded-sm"
+            >
+              Short <span id="tab-label-short">5m</span>
+            </button>
+            <button
+              id="chrono-tab-long"
+              onclick="setChronoMode('long')"
+              class="chrono-mode-tab py-1.5 px-2 border border-hairline bg-cardstock text-sepia hover:border-espresso text-center transition-colors rounded-sm"
+            >
+              Long <span id="tab-label-long">15m</span>
+            </button>
+          </div>
+
+          <!-- Brass-Rimmed Mechanical Pocket-Chronometer Dial & Digital Readout -->
+          <div class="brass-bezel py-5 px-4 mb-4 rounded-sm">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+              <!-- Engraved SVG Mechanical Dial -->
+              <div class="relative w-24 h-24 shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <!-- Outer Brass Bezel Ring -->
+                  <circle cx="50" cy="50" r="46" fill="var(--bg-paper)" stroke="var(--accent-brass)" stroke-width="2" />
+                  <circle cx="50" cy="50" r="41" fill="none" stroke="var(--border-hairline)" stroke-width="0.8" stroke-dasharray="2 2.3" />
+                  <!-- 12 Cardinal & Hour Engraved Ticks -->
+                  <g stroke="var(--ink-espresso)" stroke-width="1.4" stroke-linecap="round">
+                    <line x1="50" y1="6" x2="50" y2="12" />
+                    <line x1="72" y1="11.9" x2="69" y2="17.1" />
+                    <line x1="88.1" y1="28" x2="82.9" y2="31" />
+                    <line x1="94" y1="50" x2="88" y2="50" />
+                    <line x1="88.1" y1="72" x2="82.9" y2="69" />
+                    <line x1="72" y1="88.1" x2="69" y2="82.9" />
+                    <line x1="50" y1="94" x2="50" y2="88" />
+                    <line x1="28" y1="88.1" x2="31" y2="82.9" />
+                    <line x1="11.9" y1="72" x2="17.1" y2="69" />
+                    <line x1="6" y1="50" x2="12" y2="50" />
+                    <line x1="11.9" y1="28" x2="17.1" y2="31" />
+                    <line x1="28" y1="11.9" x2="31" y2="17.1" />
+                  </g>
+                  <!-- Remaining Arc Indicator -->
+                  <circle
+                    id="chrono-dial-arc"
+                    cx="50"
+                    cy="50"
+                    r="33"
+                    fill="none"
+                    stroke="var(--accent-brass)"
+                    stroke-width="2.5"
+                    stroke-opacity="0.35"
+                    stroke-dasharray="207.3"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 50 50)"
+                  />
+                  <!-- Sweeping Second Hand -->
+                  <g id="chrono-second-hand" transform="rotate(0 50 50)">
+                    <line x1="50" y1="56" x2="50" y2="14" stroke="var(--accent-crimson)" stroke-width="1.6" stroke-linecap="round" />
+                  </g>
+                  <!-- Center Brass Pivot Pin -->
+                  <circle cx="50" cy="50" r="3.2" fill="var(--accent-brass)" stroke="var(--ink-espresso)" stroke-width="1" />
+                </svg>
+              </div>
+
+              <!-- Digital Readout & Status -->
+              <div class="text-center sm:text-left">
+                <div id="chrono-status-text" class="font-mono text-[10px] uppercase tracking-[0.22em] text-sepia mb-1">
+                  Ready for Deep Work
+                </div>
+                <div id="chrono-time-display" class="font-mono text-5xl font-bold tracking-tight text-espresso tabular-nums leading-none">
+                  25:00
+                </div>
+                <div class="w-full h-[3px] bg-paper border border-hairline/80 mt-3 overflow-hidden">
+                  <div id="chrono-progress-bar" class="h-full bg-brass transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synthesized Ambient Study Soundscape Strip -->
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-cardstock/60 border border-hairline px-3 py-2 rounded-sm">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-sepia">Study Ambience</span>
+            <div class="flex items-center gap-1 font-mono text-[10px]">
+              <button
+                type="button"
+                id="amb-btn-off"
+                onclick="setAmbientSound('off')"
+                class="amb-btn px-2 py-0.5 border border-espresso bg-espresso text-paper rounded-sm transition-colors"
+              >
+                Silent
+              </button>
+              <button
+                type="button"
+                id="amb-btn-rain"
+                onclick="setAmbientSound('rain')"
+                class="amb-btn px-2 py-0.5 border border-hairline bg-paper text-sepia hover:border-espresso rounded-sm transition-colors"
+              >
+                Rain
+              </button>
+              <button
+                type="button"
+                id="amb-btn-hearth"
+                onclick="setAmbientSound('hearth')"
+                class="amb-btn px-2 py-0.5 border border-hairline bg-paper text-sepia hover:border-espresso rounded-sm transition-colors"
+              >
+                Hearth
+              </button>
+              <button
+                type="button"
+                id="amb-btn-tick"
+                onclick="setAmbientSound('tick')"
+                class="amb-btn px-2 py-0.5 border border-hairline bg-paper text-sepia hover:border-espresso rounded-sm transition-colors"
+              >
+                Clock Tick
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Objective Selector (Linked to Daily Ledger) -->
+          <div class="mb-4">
+            <label for="chrono-task-selector" class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1">
+              Active Objective (Stamps Brass Pip Upon Completion)
+            </label>
+            <select
+              id="chrono-task-selector"
+              onchange="setChronoActiveTask(this.value)"
+              class="w-full bg-cardstock border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-xs text-espresso truncate rounded-sm"
+            >
+              <option value="">— Unlinked Focus Session —</option>
+            </select>
+          </div>
+
+          <!-- Start / Pause / Reset Controls -->
+          <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+            <button
+              id="btn-chrono-toggle"
+              onclick="toggleChronometer()"
+              class="col-span-2 py-2.5 px-4 bg-crimson text-paper border border-crimson hover:bg-espresso hover:border-espresso uppercase tracking-wider font-bold transition-colors rounded-sm"
+            >
+              Start
+            </button>
+            <button
+              onclick="resetChronometer()"
+              class="py-2.5 px-3 bg-cardstock text-espresso border border-espresso hover:bg-espresso hover:text-paper uppercase tracking-wider transition-colors rounded-sm"
+            >
+              Reset
+            </button>
+          </div>
+
+          <!-- Collapsible Interval Adjustment Drawer -->
+          <div class="mt-4 pt-3 border-t border-hairline">
+            <button
+              onclick="toggleIntervalDrawer()"
+              class="flex items-center justify-between w-full font-mono text-[11px] text-muted hover:text-espresso transition-colors"
+            >
+              <span>Adjust Intervals (Minutes)</span>
+              <span id="interval-drawer-icon">+</span>
+            </button>
+            <div id="interval-drawer-panel" class="hidden mt-3 grid grid-cols-3 gap-2 font-mono text-xs">
+              <div>
+                <label class="block text-[10px] text-muted mb-1">Focus</label>
+                <input
+                  type="number"
+                  id="cfg-focus-mins"
+                  min="1"
+                  max="120"
+                  value="25"
+                  onchange="saveIntervalSettings()"
+                  class="w-full bg-cardstock border border-hairline px-2 py-1 text-espresso focus:border-espresso focus:outline-none rounded-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-muted mb-1">Short</label>
+                <input
+                  type="number"
+                  id="cfg-short-mins"
+                  min="1"
+                  max="60"
+                  value="5"
+                  onchange="saveIntervalSettings()"
+                  class="w-full bg-cardstock border border-hairline px-2 py-1 text-espresso focus:border-espresso focus:outline-none rounded-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-muted mb-1">Long</label>
+                <input
+                  type="number"
+                  id="cfg-long-mins"
+                  min="1"
+                  max="60"
+                  value="15"
+                  onchange="saveIntervalSettings()"
+                  class="w-full bg-cardstock border border-hairline px-2 py-1 text-espresso focus:border-espresso focus:outline-none rounded-sm"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HORIZON & CADENCE STACK (Hidden in Zen Mode) -->
+        <div id="horizon-cadence-stack" class="space-y-4">
+
+          <!-- 1. WEEKLY TARGETS ACCORDION CARD -->
+          <section class="ledger-card rounded-sm overflow-hidden" id="card-weekly">
+            <!-- Rendered dynamically -->
+          </section>
+
+          <!-- 2. MONTHLY OBJECTIVES ACCORDION CARD -->
+          <section class="ledger-card rounded-sm overflow-hidden" id="card-monthly">
+            <!-- Rendered dynamically -->
+          </section>
+
+          <!-- 3. VARIABLE CUSTOM LONG-TERM HORIZONS SECTION -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass block">Long-Term Cadence</span>
+                <h3 class="font-display text-lg font-bold text-espresso">Variable Horizons</h3>
+              </div>
+              <button
+                onclick="openNewHorizonModal()"
+                class="px-3 py-1.5 bg-cardstock border border-espresso text-espresso hover:bg-espresso hover:text-paper font-mono text-[11px] uppercase tracking-wider transition-colors rounded-sm"
+              >
+                + New Horizon
+              </button>
+            </div>
+
+            <div id="custom-horizons-container" class="space-y-4">
+              <!-- Variable custom horizon cards rendered dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: RECORDS, CONSISTENCY MATRIX & ARCHIVE
+         ===================================================================== -->
+    <div id="workspace-records" class="hidden space-y-6">
+
+      <!-- 60-DAY INK CONSISTENCY MATRIX & HORIZON FOCUS ALLOCATION -->
+      <section class="ledger-card-prominent p-5 sm:p-6 rounded-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-hairline pb-4 mb-4">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-brass block">60-Day Cadence Overview</span>
+            <h2 class="font-display text-2xl font-bold text-espresso">Ink Consistency Matrix</h2>
+            <p class="font-serif italic text-xs text-muted mt-0.5">
+              Each square represents one calendar day. Click any date to inspect its full historical ledger below.
+            </p>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] text-sepia bg-cardstock border border-hairline px-3 py-2 rounded-sm">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 inline-block bg-parchment border border-hairline"></span> Empty
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 inline-block bg-[#C7D3C5] border border-sage/40"></span> 1–49%
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 inline-block bg-[#7D9681] border border-sage"></span> 50–99%
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 inline-block bg-sage border-2 border-brass"></span> 100% Fulfilled
+            </span>
+          </div>
+        </div>
+
+        <!-- 60-Day Matrix Grid -->
+        <div id="consistency-matrix-grid" class="grid grid-cols-10 sm:grid-cols-15 md:grid-cols-20 gap-1.5 sm:gap-2">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Hover Telemetry Strip -->
+        <div id="matrix-hover-readout" class="mt-3 pt-2.5 border-t border-hairline/60 font-mono text-xs text-sepia flex flex-wrap items-center justify-between gap-2">
+          <span>Hover over any square to preview metrics; click to open record.</span>
+          <span id="archive-streak-summary" class="text-espresso font-bold"></span>
+        </div>
+
+        <!-- Strategic Focus Time Allocation Breakdown Across Horizons -->
+        <div class="mt-5 pt-4 border-t border-hairline">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-brass">
+              Strategic Focus Time Allocation (Across Recorded History)
+            </span>
+            <span id="focus-allocation-total" class="font-mono text-[11px] font-bold text-espresso">0 mins total</span>
+          </div>
+          <div id="focus-allocation-bar" class="w-full h-3 bg-cardstock border border-hairline flex overflow-hidden rounded-sm mb-2">
+            <!-- Segmented bars populated via JS -->
+          </div>
+          <div id="focus-allocation-legend" class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-sepia">
+            <!-- Legend items populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- DATE NAVIGATOR & DETAILED HISTORICAL INSPECTION CARD -->
+      <section class="ledger-card p-5 sm:p-6 rounded-sm">
+        <!-- Date Navigation Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-hairline pb-4 mb-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="stepRecordDate(-1)"
+              class="px-3 py-1.5 bg-cardstock border border-hairline hover:border-espresso font-mono text-xs text-espresso transition-colors rounded-sm"
+            >
+              ← Prev Day
+            </button>
+            <input
+              type="date"
+              id="archive-date-picker"
+              onchange="selectArchiveDate(this.value)"
+              class="bg-paper border border-espresso px-3 py-1.5 font-mono text-xs text-espresso focus:outline-none rounded-sm"
+            />
+            <button
+              onclick="stepRecordDate(1)"
+              class="px-3 py-1.5 bg-cardstock border border-hairline hover:border-espresso font-mono text-xs text-espresso transition-colors rounded-sm"
+            >
+              Next Day →
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="snapshotTodayRecord(true)"
+              class="px-3.5 py-1.5 bg-espresso text-paper hover:bg-brass border border-espresso hover:border-brass font-mono text-xs uppercase tracking-wider transition-colors rounded-sm"
+            >
+              + Log / Update Today's Snapshot
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Record Body -->
+        <div id="archive-detail-container">
+          <!-- Populated via JS -->
+        </div>
+      </section>
+
+      <!-- ARCHIVAL DATA PORTABILITY FOOTER -->
+      <footer class="ledger-card p-5 rounded-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-muted block">Archival Preservation</span>
+          <p class="font-serif text-xs text-sepia mt-0.5">
+            Your entire ledger lives locally in this browser. Export periodic Markdown or JSON backups for permanent safekeeping.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <button
+            onclick="exportMarkdownJournal()"
+            class="px-3 py-2 bg-cardstock border border-espresso text-espresso hover:bg-espresso hover:text-paper transition-colors rounded-sm"
+          >
+            Export Markdown (.md)
+          </button>
+          <button
+            onclick="exportJsonBackup()"
+            class="px-3 py-2 bg-cardstock border border-hairline hover:border-espresso text-espresso transition-colors rounded-sm"
+          >
+            Export Backup (.json)
+          </button>
+          <label class="px-3 py-2 bg-cardstock border border-hairline hover:border-espresso text-espresso transition-colors cursor-pointer rounded-sm">
+            <span>Import Backup (.json)</span>
+            <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+          <button
+            onclick="confirmResetLedger()"
+            class="px-3 py-2 bg-paper border border-crimson/50 text-crimson hover:bg-crimson hover:text-paper transition-colors rounded-sm"
+          >
+            Reset Ledger
+          </button>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MOBILE THUMB-FRIENDLY BOTTOM ACTION BAR (< lg screens)
+       ======================================================================= -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-paper border-t-2 border-espresso z-40 px-3 py-2 flex items-center justify-around font-mono text-[11px] shadow-md" aria-label="Mobile Quick Actions">
+    <button
+      type="button"
+      onclick="mobileQuickAddDaily()"
+      class="flex items-center gap-1 px-3 py-1.5 bg-espresso text-paper rounded-sm font-bold"
+    >
+      <span>+ Task</span>
+    </button>
+    <button
+      type="button"
+      id="mobile-chrono-btn"
+      onclick="toggleChronometer()"
+      class="flex items-center gap-1 px-3 py-1.5 bg-crimson text-paper rounded-sm font-bold"
+    >
+      <span id="mobile-chrono-label">▶ 25:00</span>
+    </button>
+    <button
+      type="button"
+      onclick="switchWorkspaceView(activeWorkspaceView === 'blotter' ? 'records' : 'blotter')"
+      id="mobile-view-btn"
+      class="flex items-center gap-1 px-3 py-1.5 bg-cardstock border border-hairline text-espresso rounded-sm"
+    >
+      <span>Archive</span>
+    </button>
+  </nav>
+
+  <!-- =======================================================================
+       MODALS (MORNING TRIAGE, CUSTOM HORIZON CREATOR & CONFIRMATION DIALOG)
+       ======================================================================= -->
+  <!-- Morning Triage Drawer Modal -->
+  <div id="modal-morning-triage" class="fixed inset-0 bg-espresso/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-paper border-2 border-espresso max-w-lg w-full p-6 rounded-sm shadow-xl max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between border-b border-hairline pb-3 mb-4">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass block">Morning Planning Ritual</span>
+          <h3 class="font-display text-xl font-bold text-espresso">Morning Docket Triage</h3>
+          <p class="font-serif italic text-xs text-muted mt-0.5">
+            Select active Weekly Targets or unfinished items from yesterday to pull straight into today's ledger.
+          </p>
+        </div>
+        <button onclick="closeMorningTriageModal()" class="font-mono text-sm text-muted hover:text-espresso px-2">×</button>
+      </div>
+
+      <div id="triage-candidates-container" class="flex-1 overflow-y-auto space-y-4 pr-1 mb-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-hairline font-mono text-xs">
+        <span id="triage-selected-count" class="text-sepia">0 items selected</span>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            onclick="closeMorningTriageModal()"
+            class="px-3.5 py-2 border border-hairline bg-cardstock text-espresso hover:border-espresso rounded-sm"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="commitMorningTriage()"
+            class="px-4 py-2 bg-espresso text-paper border border-espresso hover:bg-brass hover:border-brass rounded-sm font-bold"
+          >
+            Inscribe Selected
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Variable Horizon Modal -->
+  <div id="modal-new-horizon" class="fixed inset-0 bg-espresso/45 hidden items-center justify-center z-50 p-4">
+    <div class="bg-paper border-2 border-espresso max-w-md w-full p-6 rounded-sm shadow-lg">
+      <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass block mb-1">Custom Cadence</span>
+      <h3 class="font-display text-xl font-bold text-espresso mb-3">Create Variable Horizon</h3>
+      <form onsubmit="submitNewHorizon(event)" class="space-y-4">
+        <div>
+          <label for="new-horizon-title" class="block font-mono text-[11px] uppercase tracking-wider text-sepia mb-1">
+            Horizon Title &amp; Duration
+          </label>
+          <input
+            type="text"
+            id="new-horizon-title"
+            required
+            placeholder="e.g., 90-Day Sprint, 6-Month Horizon, 5-Year Blueprint"
+            class="w-full bg-cardstock border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-sm text-espresso rounded-sm"
+          />
+        </div>
+        <div>
+          <label for="new-horizon-subtitle" class="block font-mono text-[11px] uppercase tracking-wider text-sepia mb-1">
+            Guiding Intention (Optional)
+          </label>
+          <input
+            type="text"
+            id="new-horizon-subtitle"
+            placeholder="e.g., Foundational milestones & deep creative output"
+            class="w-full bg-cardstock border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-serif text-xs text-espresso rounded-sm"
+          />
+        </div>
+        <div>
+          <label for="new-horizon-target-date" class="block font-mono text-[11px] uppercase tracking-wider text-sepia mb-1">
+            Target Completion Date (Optional Countdown)
+          </label>
+          <input
+            type="date"
+            id="new-horizon-target-date"
+            class="w-full bg-cardstock border border-hairline focus:border-espresso focus:outline-none px-3 py-2 font-mono text-xs text-espresso rounded-sm"
+          />
+        </div>
+        <div class="flex justify-end gap-2.5 font-mono text-xs pt-2">
+          <button
+            type="button"
+            onclick="closeNewHorizonModal()"
+            class="px-4 py-2 border border-hairline bg-cardstock text-espresso hover:border-espresso rounded-sm"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-espresso text-paper border border-espresso hover:bg-brass hover:border-brass rounded-sm"
+          >
+            Create Horizon
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- General Confirmation Modal -->
+  <div id="modal-confirm" class="fixed inset-0 bg-espresso/45 hidden items-center justify-center z-50 p-4">
+    <div class="bg-paper border-2 border-espresso max-w-sm w-full p-6 rounded-sm shadow-lg">
+      <h3 id="confirm-modal-title" class="font-display text-xl font-bold text-espresso mb-2">Confirm Action</h3>
+      <p id="confirm-modal-body" class="font-serif text-xs text-sepia leading-relaxed mb-6">Are you sure?</p>
+      <div class="flex justify-end gap-2.5 font-mono text-xs">
+        <button
+          onclick="closeConfirmModal()"
+          class="px-4 py-2 border border-hairline bg-cardstock text-espresso hover:border-espresso rounded-sm"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-modal-action-btn"
+          class="px-4 py-2 bg-crimson text-paper border border-crimson hover:bg-espresso hover:border-espresso rounded-sm"
+        >
+          Proceed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Toast Notification -->
+  <div
+    id="desk-toast"
+    class="fixed bottom-16 lg:bottom-5 right-5 bg-espresso text-paper font-mono text-xs px-4 py-3 border border-brass opacity-0 pointer-events-none transition-opacity duration-300 z-50 rounded-sm shadow-md"
+  >
+    Entry recorded.
+  </div>
+
+  <!-- =======================================================================
+       APPLICATION LOGIC
+       ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'analog_desk_ledger_v1';
+
+    /* -----------------------------------------------------------------------
+       DATE UTILITIES (LOCAL TIMEZONE SAFE)
+       ----------------------------------------------------------------------- */
+    function toLocalISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function offsetDaysISO(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return toLocalISO(d);
+    }
+
+    function daysUntilISO(targetISO) {
+      if (!targetISO) return null;
+      const [ty, tm, td] = targetISO.split('-').map(Number);
+      const target = new Date(ty, tm - 1, td);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDisplayDate(isoStr, longFormat = false) {
+      if (!isoStr) return '';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', longFormat
+        ? { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
+        : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }
+      );
+    }
+
+    function formatShortMonthDay(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    /* -----------------------------------------------------------------------
+       NATURAL-LANGUAGE INLINE PARSER ('! Priority' & '~2 Pomodoro Target')
+       ----------------------------------------------------------------------- */
+    function parseInlineTaskSyntax(rawText) {
+      let text = rawText.trim();
+      let priority = false;
+      let targetPips = 0;
+
+      // Check leading '!' or '@1' for top priority flag
+      if (/^(!|@1)\s*/i.test(text)) {
+        priority = true;
+        text = text.replace(/^(!|@1)\s*/i, '').trim();
+      }
+
+      // Check '~2' anywhere in text for estimated Pomodoro blocks (1..12)
+      const estMatch = text.match(/(?:^|\s)~(\d{1,2})(?=\s|$)/);
+      if (estMatch) {
+        targetPips = Math.max(1, Math.min(12, parseInt(estMatch[1], 10)));
+        text = text.replace(estMatch[0], ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      return { text: text || rawText.trim(), priority, targetPips };
+    }
+
+    /* -----------------------------------------------------------------------
+       DEFAULT SAMPLE DATA (WITH 14 DAYS OF HISTORICAL RECORDS)
+       ----------------------------------------------------------------------- */
+    function createInitialSampleState() {
+      const today = toLocalISO();
+      const records = {};
+
+      const sampleHistoryTemplates = [
+        {
+          daysAgo: 1,
+          focusMinutes: 100,
+          sessions: 4,
+          notes: 'Completed the architectural outline early. Uninterrupted morning focus blocks made all the difference.',
+          tasks: [
+            { text: 'Draft structural outline for Chapter IV', completed: true, pips: 2, focusMins: 50, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Review quarterly household ledger & savings', completed: true, pips: 1, focusMins: 25, parentLabel: '6-Month Horizon: Financial Independence Audit' },
+            { text: 'Read 30 pages of Montaigne Essays', completed: true, pips: 1, focusMins: 25, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Organize physical index card archive', completed: false, pips: 0, focusMins: 0, parentLabel: '' }
+          ]
+        },
+        {
+          daysAgo: 2,
+          focusMinutes: 75,
+          sessions: 3,
+          notes: 'Steady afternoon rhythm despite a busy morning schedule.',
+          tasks: [
+            { text: 'Edit introductory section and tighten prose', completed: true, pips: 2, focusMins: 50, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Evening 40-minute walk without phone', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' },
+            { text: 'Prepare studio desk & sharpen drafting pencils', completed: true, pips: 1, focusMins: 25, parentLabel: '' }
+          ]
+        },
+        {
+          daysAgo: 3,
+          focusMinutes: 50,
+          sessions: 2,
+          notes: 'Ran short on evening reading time; carried book forward to tomorrow.',
+          tasks: [
+            { text: 'Synthesize primary research notes from library visit', completed: true, pips: 2, focusMins: 50, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Clear correspondence & reply to letters', completed: true, pips: 0, focusMins: 0, parentLabel: '' },
+            { text: 'Read 25 pages before sleep', completed: false, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Sketch layout for personal studio workspace', completed: false, pips: 0, focusMins: 0, parentLabel: '6-Month Horizon: Launch Independent Studio' }
+          ]
+        },
+        {
+          daysAgo: 4,
+          focusMinutes: 125,
+          sessions: 5,
+          notes: 'Deep flow state across five consecutive Pomodoro blocks.',
+          tasks: [
+            { text: 'Write 1,800 words on craft & intentional living', completed: true, pips: 3, focusMins: 75, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Audit subscriptions & automate monthly transfers', completed: true, pips: 1, focusMins: 25, parentLabel: '6-Month Horizon: Financial Independence Audit' },
+            { text: 'Evening mobility & stretching routine', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' },
+            { text: 'Catalog reference bibliography', completed: true, pips: 1, focusMins: 25, parentLabel: 'Monthly: Complete Manuscript Draft' }
+          ]
+        },
+        {
+          daysAgo: 5,
+          focusMinutes: 50,
+          sessions: 2,
+          notes: 'Quiet Sunday review and weekly planning.',
+          tasks: [
+            { text: 'Weekly review of all long-term horizons', completed: true, pips: 1, focusMins: 25, parentLabel: '' },
+            { text: 'Read 35 pages of Plutarch', completed: true, pips: 1, focusMins: 25, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Meal preparation for the coming week', completed: false, pips: 0, focusMins: 0, parentLabel: '' }
+          ]
+        },
+        {
+          daysAgo: 6,
+          focusMinutes: 75,
+          sessions: 3,
+          notes: 'Focused heavily on studio portfolio curation.',
+          tasks: [
+            { text: 'Select 6 cornerstone case studies for studio folio', completed: true, pips: 2, focusMins: 50, parentLabel: '6-Month Horizon: Launch Independent Studio' },
+            { text: 'Morning brisk walk in park', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' },
+            { text: 'Draft client inquiry questionnaire', completed: true, pips: 1, focusMins: 25, parentLabel: '6-Month Horizon: Launch Independent Studio' }
+          ]
+        },
+        {
+          daysAgo: 7,
+          focusMinutes: 25,
+          sessions: 1,
+          notes: 'Travel day; kept expectations minimal and rested well.',
+          tasks: [
+            { text: 'Read during train journey (40 pages)', completed: true, pips: 1, focusMins: 25, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Draft chapter summary notes', completed: false, pips: 0, focusMins: 0, parentLabel: 'Monthly: Complete Manuscript Draft' }
+          ]
+        },
+        {
+          daysAgo: 9,
+          focusMinutes: 100,
+          sessions: 4,
+          notes: 'All daily tasks fulfilled ahead of dusk.',
+          tasks: [
+            { text: 'Complete section two rough draft', completed: true, pips: 3, focusMins: 75, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Review monthly expense ledger', completed: true, pips: 1, focusMins: 25, parentLabel: '6-Month Horizon: Financial Independence Audit' },
+            { text: '30-minute evening walk', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' }
+          ]
+        },
+        {
+          daysAgo: 10,
+          focusMinutes: 75,
+          sessions: 3,
+          notes: 'Solid progress on studio identity & typography tests.',
+          tasks: [
+            { text: 'Test letterpress paper samples for studio stationery', completed: true, pips: 2, focusMins: 50, parentLabel: '6-Month Horizon: Launch Independent Studio' },
+            { text: 'Read 20 pages of Seneca', completed: true, pips: 1, focusMins: 25, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Backup local archives to external drive', completed: false, pips: 0, focusMins: 0, parentLabel: '' }
+          ]
+        },
+        {
+          daysAgo: 11,
+          focusMinutes: 100,
+          sessions: 4,
+          notes: 'Clean execution across writing and movement goals.',
+          tasks: [
+            { text: 'Write 1,500 words for Chapter III', completed: true, pips: 3, focusMins: 75, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: '45-minute outdoor walk', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' },
+            { text: 'Organize research folders', completed: true, pips: 1, focusMins: 25, parentLabel: '' }
+          ]
+        },
+        {
+          daysAgo: 12,
+          focusMinutes: 50,
+          sessions: 2,
+          notes: 'Afternoon errands took longer than anticipated.',
+          tasks: [
+            { text: 'Draft studio manifesto & service principles', completed: true, pips: 2, focusMins: 50, parentLabel: '6-Month Horizon: Launch Independent Studio' },
+            { text: 'Read 25 pages before bed', completed: false, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Evening stretching session', completed: false, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' }
+          ]
+        },
+        {
+          daysAgo: 13,
+          focusMinutes: 75,
+          sessions: 3,
+          notes: 'Quiet, productive morning at the writing table.',
+          tasks: [
+            { text: 'Outline key arguments for Chapter III', completed: true, pips: 2, focusMins: 50, parentLabel: 'Monthly: Complete Manuscript Draft' },
+            { text: 'Read 30 pages of Marcus Aurelius', completed: true, pips: 1, focusMins: 25, parentLabel: '1-Year Vision: Read 24 Classic Works' },
+            { text: 'Brisk evening walk', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' }
+          ]
+        },
+        {
+          daysAgo: 14,
+          focusMinutes: 100,
+          sessions: 4,
+          notes: 'Established the new morning Pomodoro ritual.',
+          tasks: [
+            { text: 'Set up analog desk ledger & define 6-month horizons', completed: true, pips: 2, focusMins: 50, parentLabel: '6-Month Horizon: Launch Independent Studio' },
+            { text: 'Audit current savings rate & emergency reserve', completed: true, pips: 2, focusMins: 50, parentLabel: '6-Month Horizon: Financial Independence Audit' },
+            { text: 'Evening walk without screen time', completed: true, pips: 0, focusMins: 0, parentLabel: '1-Year Vision: Daily Analog Movement' }
+          ]
+        }
+      ];
+
+      sampleHistoryTemplates.forEach(tpl => {
+        const dateISO = offsetDaysISO(-tpl.daysAgo);
+        records[dateISO] = {
+          date: dateISO,
+          focusMinutes: tpl.focusMinutes,
+          pomodoroSessions: tpl.sessions,
+          notes: tpl.notes,
+          dailyTasks: tpl.tasks,
+          horizonSnapshot: [
+            { title: '6-Month Horizon', completed: 1, total: 3 },
+            { title: '1-Year Vision', completed: 1, total: 2 },
+            { title: 'Monthly Objectives', completed: 1, total: 3 },
+            { title: 'Weekly Targets', completed: 2, total: 3 }
+          ]
+        };
+      });
+
+      return {
+        lastActiveDate: today,
+        preferences: {
+          theme: 'parchment',
+          penAudio: true,
+          zenMode: false,
+          guidedReview: false,
+          collapsedCards: {
+            weekly: false,
+            monthly: false
+          }
+        },
+        customHorizons: [
+          {
+            id: 'h-6m',
+            title: '6-Month Horizon',
+            subtitle: 'Core professional & financial milestones',
+            targetDate: offsetDaysISO(180)
+          },
+          {
+            id: 'h-1y',
+            title: '1-Year Vision',
+            subtitle: 'Enduring habits & annual craft targets',
+            targetDate: offsetDaysISO(365)
+          }
+        ],
+        goals: {
+          'h-6m': [
+            { id: 'g-6m-1', text: 'Launch Independent Studio', completed: false, parentId: '' },
+            { id: 'g-6m-2', text: 'Financial Independence Audit', completed: true, parentId: '' },
+            { id: 'g-6m-3', text: 'Publish First Long-Form Monograph', completed: false, parentId: '' }
+          ],
+          'h-1y': [
+            { id: 'g-1y-1', text: 'Read 24 Classic Works', completed: false, parentId: '' },
+            { id: 'g-1y-2', text: 'Daily Analog Movement', completed: false, parentId: '' }
+          ],
+          monthly: [
+            { id: 'g-m-1', text: 'Complete Manuscript Draft', completed: false, parentId: 'g-6m-3' },
+            { id: 'g-m-2', text: 'Finalize Studio Identity & Portfolio', completed: false, parentId: 'g-6m-1' },
+            { id: 'g-m-3', text: 'Zero Impulse Spending Month', completed: true, parentId: 'g-6m-2' }
+          ],
+          weekly: [
+            { id: 'g-w-1', text: 'Write 4,500 words across 4 morning blocks', completed: false, parentId: 'g-m-1' },
+            { id: 'g-w-2', text: 'Curate 6 studio case studies', completed: true, parentId: 'g-m-2' },
+            { id: 'g-w-3', text: 'Read 150 pages of philosophy', completed: false, parentId: 'g-1y-1' }
+          ],
+          daily: [
+            {
+              id: 'g-d-1',
+              text: 'Review horizon priorities & prepare morning ink',
+              completed: true,
+              priority: false,
+              parentId: '',
+              pips: 1,
+              targetPips: 1,
+              focusMins: 25
+            },
+            {
+              id: 'g-d-2',
+              text: 'Draft Chapter IV opening section',
+              completed: false,
+              priority: true,
+              parentId: 'g-m-1',
+              pips: 1,
+              targetPips: 2,
+              focusMins: 25
+            },
+            {
+              id: 'g-d-3',
+              text: 'Refine studio portfolio typography & layout',
+              completed: false,
+              priority: false,
+              parentId: 'g-m-2',
+              pips: 0,
+              targetPips: 2,
+              focusMins: 0
+            },
+            {
+              id: 'g-d-4',
+              text: 'Read 25 pages of Montaigne before retiring',
+              completed: false,
+              priority: false,
+              parentId: 'g-1y-1',
+              pips: 0,
+              targetPips: 1,
+              focusMins: 0
+            }
+          ]
+        },
+        notes: 'Morning silence proved fertile for drafting Chapter IV. Aiming to protect two uninterrupted chronometer blocks before noon.',
+        guidedNotes: {
+          win: 'Protected two morning focus blocks for Chapter IV opening draft.',
+          lesson: 'Keep correspondence closed until after 11:30 AM.',
+          tomorrow: 'Complete second Pomodoro block on Chapter IV section two.'
+        },
+        pomodoro: {
+          durations: { focus: 25, short: 5, long: 15 },
+          selectedTaskId: 'g-d-2',
+          todaySessions: 2,
+          todayFocusMinutes: 50,
+          sessionLog: [
+            { time: '08:45', taskId: 'g-d-1', mins: 25 },
+            { time: '09:30', taskId: 'g-d-2', mins: 25 }
+          ]
+        },
+        records
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+       APPLICATION STATE & PERSISTENCE
+       ----------------------------------------------------------------------- */
+    let state = null;
+    state = loadApplicationState();
+    let activeWorkspaceView = 'blotter'; // 'blotter' | 'records'
+    let selectedArchiveDate = toLocalISO();
+    let editingGoalState = null; // { bucketKey, goalId }
+    let editingHorizonTitleId = null;
+
+    function loadApplicationState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = createInitialSampleState();
+          fresh.records[toLocalISO()] = buildTodaySnapshotObject(fresh, toLocalISO());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        const today = toLocalISO();
+
+        parsed.preferences = {
+          theme: 'parchment',
+          penAudio: true,
+          zenMode: false,
+          guidedReview: false,
+          collapsedCards: {},
+          ...(parsed.preferences || {})
+        };
+        parsed.customHorizons = Array.isArray(parsed.customHorizons) ? parsed.customHorizons : [];
+        parsed.goals = {
+          monthly: [],
+          weekly: [],
+          daily: [],
+          ...(parsed.goals || {})
+        };
+        parsed.guidedNotes = {
+          win: '',
+          lesson: '',
+          tomorrow: '',
+          ...(parsed.guidedNotes || {})
+        };
+        parsed.pomodoro = {
+          durations: { focus: 25, short: 5, long: 15 },
+          selectedTaskId: '',
+          todaySessions: 0,
+          todayFocusMinutes: 0,
+          sessionLog: [],
+          ...(parsed.pomodoro || {})
+        };
+        parsed.records = parsed.records || {};
+
+        if (parsed.lastActiveDate && parsed.lastActiveDate !== today) {
+          const prevDate = parsed.lastActiveDate;
+          parsed.records[prevDate] = buildTodaySnapshotObject(parsed, prevDate);
+          parsed.lastActiveDate = today;
+          parsed.pomodoro.todaySessions = 0;
+          parsed.pomodoro.todayFocusMinutes = 0;
+          parsed.pomodoro.sessionLog = [];
+          parsed.goals.daily = (parsed.goals.daily || [])
+            .filter(t => !t.completed)
+            .map(t => ({ ...t, pips: 0, focusMins: 0 }));
+        }
+
+        return parsed;
+      } catch (err) {
+        console.error('Error loading state:', err);
+        return createInitialSampleState();
+      }
+    }
+
+    function saveState(autoSnapshotToday = true) {
+      try {
+        const today = toLocalISO();
+        state.lastActiveDate = today;
+        if (autoSnapshotToday) {
+          state.records[today] = buildTodaySnapshotObject(state, today);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+      updateMastheadTelemetry();
+    }
+
+    /* -----------------------------------------------------------------------
+       PAPER THEME ENGINE
+       ----------------------------------------------------------------------- */
+    function applyPaperTheme(themeName) {
+      const valid = ['parchment', 'cotton', 'candlelight'];
+      const chosen = valid.includes(themeName) ? themeName : 'parchment';
+      document.body.setAttribute('data-theme', chosen);
+
+      valid.forEach(t => {
+        const btn = document.getElementById(`theme-btn-${t}`);
+        if (!btn) return;
+        if (t === chosen) {
+          btn.classList.add('ring-2', 'ring-brass', 'ring-offset-1');
+        } else {
+          btn.classList.remove('ring-2', 'ring-brass', 'ring-offset-1');
+        }
+      });
+    }
+
+    function setPaperTheme(themeName) {
+      state.preferences.theme = themeName;
+      applyPaperTheme(themeName);
+      saveState(false);
+      const labels = {
+        parchment: 'Daylight Parchment',
+        cotton: 'Archival Cotton Vellum',
+        candlelight: 'Candlelight Study (Dark)'
+      };
+      showToast(`Paper stock: ${labels[themeName] || themeName}.`);
+    }
+
+    /* -----------------------------------------------------------------------
+       GOAL LOOKUP & PARENT-CHILD CASCADE HELPERS
+       ----------------------------------------------------------------------- */
+    function getAllGoalBuckets(targetState = state) {
+      const buckets = [
+        { key: 'daily', title: 'Daily Ledger', level: 1 },
+        { key: 'weekly', title: 'Weekly Targets', level: 2 },
+        { key: 'monthly', title: 'Monthly Objectives', level: 3 }
+      ];
+      ((targetState && targetState.customHorizons) || []).forEach(ch => {
+        buckets.push({ key: ch.id, title: ch.title, level: 4, isCustom: true });
+      });
+      return buckets;
+    }
+
+    function findGoalById(goalId, targetState = state) {
+      if (!goalId || !targetState) return null;
+      const buckets = getAllGoalBuckets(targetState);
+      for (const b of buckets) {
+        const list = (targetState.goals && targetState.goals[b.key]) || [];
+        const found = list.find(g => g.id === goalId);
+        if (found) {
+          return { goal: found, bucket: b };
+        }
+      }
+      return null;
+    }
+
+    function getEligibleParentGoals(forLevel) {
+      const options = [];
+      if (forLevel === 'daily' || forLevel === 'weekly') {
+        (state.goals.monthly || []).forEach(g => {
+          options.push({ id: g.id, groupTitle: 'Monthly Objectives', text: g.text });
+        });
+      }
+      (state.customHorizons || []).forEach(ch => {
+        (state.goals[ch.id] || []).forEach(g => {
+          options.push({ id: g.id, groupTitle: ch.title, text: g.text });
+        });
+      });
+      return options;
+    }
+
+    function getLinkedChildStats(parentGoalId) {
+      let totalChildren = 0;
+      let completedChildren = 0;
+
+      ['daily', 'weekly', 'monthly'].forEach(bucketKey => {
+        (state.goals[bucketKey] || []).forEach(item => {
+          if (item.parentId === parentGoalId) {
+            totalChildren++;
+            if (item.completed) completedChildren++;
+          }
+        });
+      });
+
+      return { totalChildren, completedChildren };
+    }
+
+    function getParentBadgeLabel(parentId, targetState = state) {
+      if (!parentId) return '';
+      const found = findGoalById(parentId, targetState);
+      if (!found) return '';
+      return `${found.bucket.title}: ${found.goal.text}`;
+    }
+
+    /* -----------------------------------------------------------------------
+       SYNTHESIZED WEB AUDIO API (PEN TICK, BRASS BELL & AMBIENT SOUNDSCAPES)
+       ----------------------------------------------------------------------- */
+    function playPenScratchSound(isChecking = true) {
+      if (!state.preferences.penAudio) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const bufferSize = Math.floor(ctx.sampleRate * 0.065);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(isChecking ? 2400 : 1600, now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        whiteNoise.start(now);
+      } catch (e) {}
+    }
+
+    function playBrassBellChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const partials = [
+          { freq: 587.33, amp: 0.22, decay: 2.6 },
+          { freq: 1174.66, amp: 0.09, decay: 1.9 },
+          { freq: 1760.00, amp: 0.05, decay: 1.3 },
+          { freq: 2349.32, amp: 0.025, decay: 0.9 }
+        ];
+
+        partials.forEach(p => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(p.amp, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + p.decay + 0.05);
+        });
+      } catch (e) {
+        console.warn('Web Audio bell skipped:', e);
+      }
+    }
+
+    // Synthesized Ambient Soundscape Engine (Rain, Hearth Crackle, Mechanical Tick)
+    let activeAmbientMode = 'off';
+    let ambientAudioCtx = null;
+    let ambientNodes = [];
+    let ambientTickTimer = null;
+
+    function stopAmbientSound() {
+      if (ambientTickTimer) {
+        clearInterval(ambientTickTimer);
+        ambientTickTimer = null;
+      }
+      ambientNodes.forEach(n => {
+        try { n.stop && n.stop(); } catch (e) {}
+        try { n.disconnect && n.disconnect(); } catch (e) {}
+      });
+      ambientNodes = [];
+      if (ambientAudioCtx) {
+        try { ambientAudioCtx.close(); } catch (e) {}
+        ambientAudioCtx = null;
+      }
+    }
+
+    function setAmbientSound(mode) {
+      activeAmbientMode = mode;
+      document.querySelectorAll('.amb-btn').forEach(btn => {
+        btn.classList.remove('bg-espresso', 'text-paper', 'border-espresso');
+        btn.classList.add('bg-paper', 'text-sepia', 'border-hairline');
+      });
+      const activeBtn = document.getElementById(`amb-btn-${mode}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-paper', 'text-sepia', 'border-hairline');
+        activeBtn.classList.add('bg-espresso', 'text-paper', 'border-espresso');
+      }
+
+      stopAmbientSound();
+      if (mode === 'off') return;
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ambientAudioCtx = new AudioCtx();
+
+        if (mode === 'rain') {
+          // Pink/brown-filtered continuous rain noise
+          const bufferSize = ambientAudioCtx.sampleRate * 3;
+          const buffer = ambientAudioCtx.createBuffer(1, bufferSize, ambientAudioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.025;
+            b6 = white * 0.115926;
+          }
+          const src = ambientAudioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const lp = ambientAudioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1100;
+
+          const gain = ambientAudioCtx.createGain();
+          gain.gain.value = 0.35;
+
+          src.connect(lp);
+          lp.connect(gain);
+          gain.connect(ambientAudioCtx.destination);
+          src.start();
+          ambientNodes.push(src, lp, gain);
+        } else if (mode === 'hearth') {
+          // Warm low rumble + randomized subtle ember pops
+          const bufferSize = ambientAudioCtx.sampleRate * 4;
+          const buffer = ambientAudioCtx.createBuffer(1, bufferSize, ambientAudioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            const pop = Math.random() < 0.00045 ? (Math.random() * 2 - 1) * 0.45 : 0;
+            data[i] = lastOut * 0.14 + pop;
+          }
+          const src = ambientAudioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const lp = ambientAudioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 750;
+
+          const gain = ambientAudioCtx.createGain();
+          gain.gain.value = 0.42;
+
+          src.connect(lp);
+          lp.connect(gain);
+          gain.connect(ambientAudioCtx.destination);
+          src.start();
+          ambientNodes.push(src, lp, gain);
+        } else if (mode === 'tick') {
+          // Gentle 1Hz mechanical escapement tick-tock
+          let isTick = true;
+          const triggerEscapement = () => {
+            if (!ambientAudioCtx) return;
+            const now = ambientAudioCtx.currentTime;
+            const osc = ambientAudioCtx.createOscillator();
+            const gain = ambientAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(isTick ? 920 : 740, now);
+            isTick = !isTick;
+
+            gain.gain.setValueAtTime(0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+
+            osc.connect(gain);
+            gain.connect(ambientAudioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.032);
+          };
+          triggerEscapement();
+          ambientTickTimer = setInterval(triggerEscapement, 1000);
+        }
+      } catch (e) {
+        console.warn('Ambient audio unavailable:', e);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       MASTHEAD TELEMETRY, TACTILE TOGGLES & VIEW SWITCHING
+       ----------------------------------------------------------------------- */
+    function updateMastheadTelemetry() {
+      const today = toLocalISO();
+      document.getElementById('masthead-date').textContent = formatDisplayDate(today, true);
+      document.getElementById('daily-date-badge').textContent = formatDisplayDate(today, false);
+
+      const dailyList = state.goals.daily || [];
+      const done = dailyList.filter(t => t.completed).length;
+      const total = dailyList.length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('stat-daily-pct').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('stat-focus-mins').textContent = `${state.pomodoro.todayFocusMinutes || 0} mins`;
+
+      const audioDot = document.getElementById('audio-dot');
+      if (state.preferences.penAudio) {
+        audioDot.classList.remove('bg-hairline');
+        audioDot.classList.add('bg-sage');
+      } else {
+        audioDot.classList.remove('bg-sage');
+        audioDot.classList.add('bg-hairline');
+      }
+
+      const zenDot = document.getElementById('zen-dot');
+      const horizonStack = document.getElementById('horizon-cadence-stack');
+      if (state.preferences.zenMode) {
+        zenDot.classList.remove('bg-hairline');
+        zenDot.classList.add('bg-brass');
+        horizonStack.classList.add('hidden');
+      } else {
+        zenDot.classList.remove('bg-brass');
+        zenDot.classList.add('bg-hairline');
+        horizonStack.classList.remove('hidden');
+      }
+    }
+
+    function togglePenAudio() {
+      state.preferences.penAudio = !state.preferences.penAudio;
+      if (state.preferences.penAudio) playPenScratchSound(true);
+      saveState(false);
+      showToast(state.preferences.penAudio ? 'Fountain-pen audio enabled.' : 'Pen audio muted.');
+    }
+
+    function toggleZenMode() {
+      state.preferences.zenMode = !state.preferences.zenMode;
+      saveState(false);
+      showToast(state.preferences.zenMode ? 'Focus Zen Mode active — horizons tucked away.' : 'Full Desk Blotter restored.');
+    }
+
+    function switchWorkspaceView(viewName) {
+      activeWorkspaceView = viewName;
+      const blotterEl = document.getElementById('workspace-blotter');
+      const recordsEl = document.getElementById('workspace-records');
+      const tabBlotter = document.getElementById('tab-view-blotter');
+      const tabRecords = document.getElementById('tab-view-records');
+      const mobileViewBtn = document.getElementById('mobile-view-btn');
+
+      if (viewName === 'records') {
+        blotterEl.classList.add('hidden');
+        recordsEl.classList.remove('hidden');
+
+        tabRecords.classList.remove('bg-paper', 'text-espresso');
+        tabRecords.classList.add('bg-espresso', 'text-paper');
+        tabBlotter.classList.remove('bg-espresso', 'text-paper');
+        tabBlotter.classList.add('bg-paper', 'text-espresso');
+        if (mobileViewBtn) mobileViewBtn.textContent = 'Blotter';
+
+        renderArchiveWorkspace();
+      } else {
+        recordsEl.classList.add('hidden');
+        blotterEl.classList.remove('hidden');
+
+        tabBlotter.classList.remove('bg-paper', 'text-espresso');
+        tabBlotter.classList.add('bg-espresso', 'text-paper');
+        tabRecords.classList.remove('bg-espresso', 'text-paper');
+        tabRecords.classList.add('bg-paper', 'text-espresso');
+        if (mobileViewBtn) mobileViewBtn.textContent = 'Archive';
+
+        renderAllBlotterSections();
+      }
+    }
+
+    function mobileQuickAddDaily() {
+      if (activeWorkspaceView !== 'blotter') {
+        switchWorkspaceView('blotter');
+      }
+      const inp = document.getElementById('daily-quick-input');
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => inp.focus(), 200);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       MORNING TRIAGE MODAL (PULL FROM WEEKLY & YESTERDAY'S MISSED)
+       ----------------------------------------------------------------------- */
+    function openMorningTriageModal() {
+      const container = document.getElementById('triage-candidates-container');
+      const existingTexts = new Set((state.goals.daily || []).map(t => t.text.trim().toLowerCase()));
+
+      // 1. Unfinished tasks from most recent archived record
+      const missedCandidate = getMostRecentPastRecordWithUnfinished();
+      const missedItems = missedCandidate ? missedCandidate.tasks : [];
+
+      // 2. Uncompleted Weekly Targets not yet in today's daily ledger
+      const weeklyCandidates = (state.goals.weekly || []).filter(
+        w => !w.completed && !existingTexts.has(w.text.trim().toLowerCase())
+      );
+
+      let html = '';
+
+      if (missedItems.length > 0) {
+        html += `
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-crimson font-bold block mb-2">
+              Carried From ${formatShortMonthDay(missedCandidate.date)} (${missedItems.length})
+            </span>
+            <div class="space-y-1.5">
+              ${missedItems.map((m, idx) => `
+                <label class="flex items-start gap-2.5 p-2.5 bg-cardstock/65 border border-hairline hover:border-espresso cursor-pointer rounded-sm">
+                  <input
+                    type="checkbox"
+                    checked
+                    onchange="updateTriageSelectedCount()"
+                    data-triage-source="missed"
+                    data-triage-text="${escapeHtml(m.text)}"
+                    data-triage-parent-label="${escapeHtml(m.parentLabel || '')}"
+                    class="ink-checkbox mt-0.5 triage-checkbox"
+                  />
+                  <div class="text-xs font-serif text-espresso">
+                    <div>${escapeHtml(m.text)}</div>
+                    ${m.parentLabel ? `<span class="font-mono text-[10px] text-muted">↳ ${escapeHtml(m.parentLabel)}</span>` : ''}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (weeklyCandidates.length > 0) {
+        html += `
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-sage font-bold block mb-2">
+              Active Weekly Targets (${weeklyCandidates.length})
+            </span>
+            <div class="space-y-1.5">
+              ${weeklyCandidates.map(w => {
+                const pLabel = getParentBadgeLabel(w.parentId);
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 bg-cardstock/65 border border-hairline hover:border-espresso cursor-pointer rounded-sm">
+                    <input
+                      type="checkbox"
+                      onchange="updateTriageSelectedCount()"
+                      data-triage-source="weekly"
+                      data-triage-text="${escapeHtml(w.text)}"
+                      data-triage-parent-id="${escapeHtml(w.parentId || '')}"
+                      class="ink-checkbox mt-0.5 triage-checkbox"
+                    />
+                    <div class="text-xs font-serif text-espresso">
+                      <div>${escapeHtml(w.text)}</div>
+                      ${pLabel ? `<span class="font-mono text-[10px] text-muted">↳ ${escapeHtml(pLabel)}</span>` : ''}
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = `
+          <div class="py-8 px-4 text-center border border-dashed border-hairline font-serif italic text-xs text-muted rounded-sm">
+            All unfinished items from yesterday and active Weekly Targets are already inscribed on today's docket.
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      updateTriageSelectedCount();
+
+      const modal = document.getElementById('modal-morning-triage');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function updateTriageSelectedCount() {
+      const checked = document.querySelectorAll('.triage-checkbox:checked').length;
+      document.getElementById('triage-selected-count').textContent = `${checked} item(s) selected`;
+    }
+
+    function closeMorningTriageModal() {
+      const modal = document.getElementById('modal-morning-triage');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function commitMorningTriage() {
+      const checkedBoxes = Array.from(document.querySelectorAll('.triage-checkbox:checked'));
+      if (checkedBoxes.length === 0) {
+        closeMorningTriageModal();
+        return;
+      }
+
+      const opts = getEligibleParentGoals('daily');
+      checkedBoxes.forEach((cb, idx) => {
+        const text = cb.getAttribute('data-triage-text') || '';
+        let parentId = cb.getAttribute('data-triage-parent-id') || '';
+        const parentLabel = cb.getAttribute('data-triage-parent-label') || '';
+
+        if (!parentId && parentLabel) {
+          const match = opts.find(o => `${o.groupTitle}: ${o.text}` === parentLabel);
+          if (match) parentId = match.id;
+        }
+
+        state.goals.daily.unshift({
+          id: `g-d-triage-${Date.now()}-${idx}`,
+          text,
+          completed: false,
+          priority: false,
+          parentId,
+          pips: 0,
+          targetPips: 0,
+          focusMins: 0
+        });
+      });
+
+      playPenScratchSound(true);
+      saveState(true);
+      closeMorningTriageModal();
+      renderAllBlotterSections();
+      showToast(`Inscribed ${checkedBoxes.length} task(s) into today's Daily Ledger.`);
+    }
+
+    /* -----------------------------------------------------------------------
+       DAILY LEDGER: RENDERING, PRIORITY PINNING, PIPS & WAX SEAL
+       ----------------------------------------------------------------------- */
+    function getMostRecentPastRecordWithUnfinished() {
+      const today = toLocalISO();
+      const pastDates = Object.keys(state.records || {})
+        .filter(d => d < today)
+        .sort((a, b) => b.localeCompare(a));
+
+      if (pastDates.length === 0) return null;
+      const latestDate = pastDates[0];
+      const rec = state.records[latestDate];
+      if (!rec || !Array.isArray(rec.dailyTasks)) return null;
+
+      const existingTexts = new Set((state.goals.daily || []).map(t => t.text.trim().toLowerCase()));
+      const uncarriedMissed = rec.dailyTasks.filter(
+        t => !t.completed && !existingTexts.has(t.text.trim().toLowerCase())
+      );
+
+      if (uncarriedMissed.length === 0) return null;
+      return { date: latestDate, tasks: uncarriedMissed };
+    }
+
+    function rollOverMissedFromLastRecord() {
+      const candidate = getMostRecentPastRecordWithUnfinished();
+      if (!candidate) return;
+
+      candidate.tasks.forEach((missedItem, idx) => {
+        let matchedParentId = '';
+        if (missedItem.parentLabel) {
+          const opts = getEligibleParentGoals('daily');
+          const match = opts.find(o => `${o.groupTitle}: ${o.text}` === missedItem.parentLabel);
+          if (match) matchedParentId = match.id;
+        }
+
+        state.goals.daily.unshift({
+          id: `g-d-${Date.now()}-${idx}`,
+          text: missedItem.text,
+          completed: false,
+          priority: false,
+          parentId: matchedParentId,
+          pips: 0,
+          targetPips: 0,
+          focusMins: 0
+        });
+      });
+
+      playPenScratchSound(true);
+      saveState(true);
+      renderAllBlotterSections();
+      showToast(`Carried forward ${candidate.tasks.length} unfinished task(s) from ${formatShortMonthDay(candidate.date)}.`);
+    }
+
+    function toggleDailyTaskPriority(taskId) {
+      const item = (state.goals.daily || []).find(t => t.id === taskId);
+      if (!item) return;
+      item.priority = !item.priority;
+      playPenScratchSound(true);
+      saveState(true);
+      renderDailyLedger();
+    }
+
+    function populateParentDropdown(selectEl, forLevel, selectedValue = '') {
+      if (!selectEl) return;
+      const options = getEligibleParentGoals(forLevel);
+      let html = '<option value="">↳ Link to parent goal...</option>';
+
+      const groups = {};
+      options.forEach(opt => {
+        if (!groups[opt.groupTitle]) groups[opt.groupTitle] = [];
+        groups[opt.groupTitle].push(opt);
+      });
+
+      Object.keys(groups).forEach(groupName => {
+        html += `<optgroup label="${escapeHtml(groupName)}">`;
+        groups[groupName].forEach(item => {
+          const sel = item.id === selectedValue ? 'selected' : '';
+          html += `<option value="${escapeHtml(item.id)}" ${sel}>${escapeHtml(item.text)}</option>`;
+        });
+        html += '</optgroup>';
+      });
+
+      selectEl.innerHTML = html;
+    }
+
+    function renderDailyLedger() {
+      const dailyList = state.goals.daily || [];
+      // Sort active tasks so Priority ('★') items float to the top
+      const activeTasks = [
+        ...dailyList.filter(t => !t.completed && t.priority),
+        ...dailyList.filter(t => !t.completed && !t.priority)
+      ];
+      const completedTasks = dailyList.filter(t => t.completed);
+
+      const done = completedTasks.length;
+      const total = dailyList.length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('daily-tally-text').textContent = `${done} / ${total}`;
+      document.getElementById('daily-pct-sub').textContent = `${pct}% Complete`;
+      document.getElementById('daily-progress-fill').style.width = `${pct}%`;
+
+      // Show embossed crimson wax seal at 100% completion
+      const sealEl = document.getElementById('folio-fulfilled-seal');
+      if (sealEl) {
+        if (total > 0 && done === total) {
+          sealEl.classList.remove('hidden');
+        } else {
+          sealEl.classList.add('hidden');
+        }
+      }
+
+      // Update Roll Over Missed button visibility
+      const rolloverBtn = document.getElementById('btn-rollover-missed');
+      const missedCandidate = getMostRecentPastRecordWithUnfinished();
+      if (missedCandidate) {
+        rolloverBtn.classList.remove('hidden');
+        rolloverBtn.classList.add('inline-flex');
+        document.getElementById('rollover-label').textContent =
+          `↻ Roll Over (${missedCandidate.tasks.length})`;
+      } else {
+        rolloverBtn.classList.add('hidden');
+        rolloverBtn.classList.remove('inline-flex');
+      }
+
+      const parentSelect = document.getElementById('daily-parent-select');
+      const prevParentVal = parentSelect.value;
+      populateParentDropdown(parentSelect, 'daily', prevParentVal);
+
+      const activeUl = document.getElementById('daily-active-list');
+      if (activeTasks.length === 0) {
+        activeUl.innerHTML = `
+          <li class="py-6 px-4 text-center border border-dashed border-hairline font-serif italic text-xs text-muted rounded-sm">
+            ${total === 0
+              ? "Your daily docket is clear. Press 'N' or open Morning Triage to inscribe today's priorities."
+              : 'All inscribed tasks for today have been fulfilled.'}
+          </li>
+        `;
+      } else {
+        activeUl.innerHTML = activeTasks.map(task => renderDailyTaskRowHtml(task)).join('');
+      }
+
+      const completedWrapper = document.getElementById('daily-completed-wrapper');
+      const completedUl = document.getElementById('daily-completed-list');
+      if (completedTasks.length > 0) {
+        completedWrapper.classList.remove('hidden');
+        document.getElementById('daily-completed-count').textContent = completedTasks.length;
+        completedUl.innerHTML = completedTasks.map(task => renderDailyTaskRowHtml(task)).join('');
+      } else {
+        completedWrapper.classList.add('hidden');
+        completedUl.innerHTML = '';
+      }
+
+      if (editingGoalState && editingGoalState.bucketKey === 'daily') {
+        const inp = document.getElementById(`inline-edit-${editingGoalState.goalId}`);
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        }
+      }
+    }
+
+    function renderDailyTaskRowHtml(task) {
+      const isEditing = editingGoalState && editingGoalState.bucketKey === 'daily' && editingGoalState.goalId === task.id;
+      const parentLabel = getParentBadgeLabel(task.parentId);
+      const pipsCount = task.pips || 0;
+      const targetPips = task.targetPips || 0;
+      const focusMins = task.focusMins || (pipsCount * (state.pomodoro.durations.focus || 25));
+      const isChronoSelected = state.pomodoro.selectedTaskId === task.id;
+
+      // Brass pips & target estimate badge HTML
+      let pipsHtml = '';
+      if (pipsCount > 0 || targetPips > 0) {
+        if (targetPips > 0) {
+          const filledDots = '●'.repeat(Math.min(pipsCount, targetPips));
+          const emptyDots = '○'.repeat(Math.max(0, targetPips - pipsCount));
+          const extraDots = pipsCount > targetPips ? `+${pipsCount - targetPips}` : '';
+          pipsHtml = `
+            <span
+              title="${pipsCount} of ${targetPips} estimated Pomodoro block(s) completed (${focusMins} mins)"
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-cardstock border border-brass/50 text-brass font-mono text-[10px] font-bold leading-none rounded-sm"
+            >
+              <span>${filledDots}${emptyDots}${extraDots}</span>
+              <span class="font-normal">${pipsCount}/${targetPips}</span>
+            </span>
+          `;
+        } else {
+          const dots = '•'.repeat(Math.min(pipsCount, 8)) + (pipsCount > 8 ? `+${pipsCount - 8}` : '');
+          pipsHtml = `
+            <span
+              title="${pipsCount} Pomodoro session(s) completed (${focusMins} mins logged)"
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-cardstock border border-brass/50 text-brass font-mono text-[11px] font-bold leading-none rounded-sm"
+            >
+              <span>${dots}</span>
+              <span class="text-[9px] font-normal">${focusMins}m</span>
+            </span>
+          `;
+        }
+      }
+
+      if (isEditing) {
+        return `
+          <li class="p-2.5 bg-cardstock border border-espresso rounded-sm">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="inline-edit-${task.id}"
+                value="${escapeHtml(task.text)}"
+                onkeydown="handleInlineEditKey(event, 'daily', '${task.id}')"
+                class="flex-1 bg-paper border border-hairline px-2.5 py-1.5 font-serif text-sm text-espresso focus:outline-none rounded-sm"
+              />
+              <select
+                id="inline-edit-parent-${task.id}"
+                class="sm:w-48 bg-paper border border-hairline px-2 py-1.5 font-mono text-[11px] text-sepia rounded-sm"
+              >
+                ${buildParentOptionsHtml('daily', task.parentId)}
+              </select>
+              <div class="flex items-center gap-1.5 font-mono text-[11px]">
+                <button onclick="saveInlineEdit('daily', '${task.id}')" class="px-2.5 py-1.5 bg-espresso text-paper rounded-sm">Save</button>
+                <button onclick="cancelInlineEdit()" class="px-2.5 py-1.5 text-muted hover:text-espresso">Esc</button>
+              </div>
+            </div>
+          </li>
+        `;
+      }
+
+      const priorityBorderClass = task.priority && !task.completed
+        ? 'border-l-4 border-l-brass border-hairline bg-cardstock/40'
+        : isChronoSelected && !task.completed
+          ? 'border-brass bg-cardstock/55'
+          : 'border-hairline/70 bg-paper hover:border-sepia/60';
+
+      return `
+        <li class="group flex items-start justify-between gap-2.5 p-2.5 border ${priorityBorderClass} transition-colors rounded-sm">
+          <div class="flex items-start gap-2.5 flex-1 min-w-0">
+            <input
+              type="checkbox"
+              class="ink-checkbox mt-1"
+              ${task.completed ? 'checked' : ''}
+              onchange="toggleGoalCompletion('daily', '${task.id}')"
+              aria-label="Mark task complete"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${task.priority && !task.completed ? `
+                  <span class="font-mono text-[10px] uppercase px-1.5 py-0.2 bg-brass text-paper font-bold rounded-sm" title="Top Priority Frog">
+                    ★ Priority
+                  </span>
+                ` : ''}
+                <span
+                  onclick="startInlineEdit('daily', '${task.id}')"
+                  title="Click to edit task"
+                  class="font-serif text-sm leading-snug cursor-text break-words ${task.completed ? 'task-done-text' : 'text-espresso'}"
+                >
+                  ${escapeHtml(task.text)}
+                </span>
+                ${pipsHtml}
+              </div>
+              ${parentLabel ? `
+                <div class="mt-1">
+                  <span class="inline-block font-mono text-[10px] text-sepia bg-cardstock border border-hairline px-1.5 py-0.5 rounded-sm truncate max-w-full">
+                    ↳ ${escapeHtml(parentLabel)}
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Row Micro-Actions -->
+          <div class="flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0 font-mono text-[11px]">
+            ${!task.completed ? `
+              <button
+                onclick="toggleDailyTaskPriority('${task.id}')"
+                title="${task.priority ? 'Unpin priority' : 'Pin as Top Priority'}"
+                class="px-1.5 py-0.5 ${task.priority ? 'text-brass font-bold' : 'text-muted hover:text-brass'}"
+              >
+                ★
+              </button>
+              <button
+                onclick="pinTaskToChronometer('${task.id}')"
+                title="Load this task into the Pomodoro Chronometer"
+                class="px-1.5 py-0.5 border ${isChronoSelected ? 'border-brass bg-brass text-paper' : 'border-hairline bg-cardstock text-sepia hover:border-espresso hover:text-espresso'} text-[10px] rounded-sm"
+              >
+                ${isChronoSelected ? 'Pinned' : 'Focus'}
+              </button>
+            ` : ''}
+            <button
+              onclick="startInlineEdit('daily', '${task.id}')"
+              title="Edit task"
+              class="px-1.5 py-0.5 text-muted hover:text-espresso"
+            >
+              ✎
+            </button>
+            <button
+              onclick="deleteGoalItem('daily', '${task.id}')"
+              title="Remove task"
+              class="px-1.5 py-0.5 text-muted hover:text-crimson"
+            >
+              ×
+            </button>
+          </div>
+        </li>
+      `;
+    }
+
+    function buildParentOptionsHtml(forLevel, selectedParentId) {
+      const options = getEligibleParentGoals(forLevel);
+      let html = '<option value="">↳ No parent link</option>';
+      options.forEach(opt => {
+        const sel = opt.id === selectedParentId ? 'selected' : '';
+        html += `<option value="${escapeHtml(opt.id)}" ${sel}>${escapeHtml(opt.groupTitle)}: ${escapeHtml(opt.text)}</option>`;
+      });
+      return html;
+    }
+
+    function handleAddDailyTask(event) {
+      event.preventDefault();
+      const input = document.getElementById('daily-quick-input');
+      const parentSelect = document.getElementById('daily-parent-select');
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      const parsed = parseInlineTaskSyntax(rawText);
+
+      const newTask = {
+        id: `g-d-${Date.now()}`,
+        text: parsed.text,
+        completed: false,
+        priority: parsed.priority,
+        parentId: parentSelect.value || '',
+        pips: 0,
+        targetPips: parsed.targetPips,
+        focusMins: 0
+      };
+
+      state.goals.daily.unshift(newTask);
+      input.value = '';
+      playPenScratchSound(true);
+      saveState(true);
+      renderAllBlotterSections();
+      input.focus();
+    }
+
+    function clearCompletedDailyTasks() {
+      state.goals.daily = (state.goals.daily || []).filter(t => !t.completed);
+      saveState(true);
+      renderAllBlotterSections();
+      showToast('Checked tasks cleared from today’s docket.');
+    }
+
+    /* -----------------------------------------------------------------------
+       HORIZON & CADENCE ACCORDION CARDS (WEEKLY, MONTHLY & CUSTOM HORIZONS)
+       ----------------------------------------------------------------------- */
+    function toggleCardAccordion(cardKey) {
+      state.preferences.collapsedCards[cardKey] = !state.preferences.collapsedCards[cardKey];
+      saveState(false);
+      renderHorizonStack();
+    }
+
+    function renderHorizonStack() {
+      renderCadenceCard({
+        containerId: 'card-weekly',
+        bucketKey: 'weekly',
+        roman: 'I',
+        title: 'Weekly Targets',
+        subtitle: 'Tactical sprints guiding this week',
+        accentClass: 'text-sage',
+        parentLevel: 'weekly',
+        isCustom: false
+      });
+
+      renderCadenceCard({
+        containerId: 'card-monthly',
+        bucketKey: 'monthly',
+        roman: 'II',
+        title: 'Monthly Objectives',
+        subtitle: 'Primary deliverables for this month',
+        accentClass: 'text-espresso',
+        parentLevel: 'monthly',
+        isCustom: false
+      });
+
+      const customContainer = document.getElementById('custom-horizons-container');
+      const customs = state.customHorizons || [];
+      if (customs.length === 0) {
+        customContainer.innerHTML = `
+          <div class="ledger-card p-5 text-center border-dashed rounded-sm">
+            <p class="font-serif italic text-xs text-muted mb-2.5">
+              No custom long-term horizons defined yet.
+            </p>
+            <button
+              onclick="openNewHorizonModal()"
+              class="px-3 py-1.5 bg-espresso text-paper font-mono text-[11px] uppercase tracking-wider rounded-sm"
+            >
+              + Create Custom Horizon
+            </button>
+          </div>
+        `;
+      } else {
+        customContainer.innerHTML = '';
+        customs.forEach((ch, idx) => {
+          const wrapper = document.createElement('section');
+          wrapper.className = 'ledger-card rounded-sm overflow-hidden';
+          wrapper.id = `card-custom-${ch.id}`;
+          customContainer.appendChild(wrapper);
+
+          renderCadenceCard({
+            containerId: wrapper.id,
+            bucketKey: ch.id,
+            roman: toRomanNumeral(idx + 3),
+            title: ch.title,
+            subtitle: ch.subtitle || 'Custom variable horizon',
+            targetDate: ch.targetDate || '',
+            accentClass: 'text-brass',
+            parentLevel: null,
+            isCustom: true
+          });
+        });
+      }
+
+      if (editingGoalState && editingGoalState.bucketKey !== 'daily') {
+        const inp = document.getElementById(`inline-edit-${editingGoalState.goalId}`);
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        }
+      }
+      if (editingHorizonTitleId) {
+        const titleInp = document.getElementById(`horizon-rename-input-${editingHorizonTitleId}`);
+        if (titleInp) {
+          titleInp.focus();
+          titleInp.select();
+        }
+      }
+    }
+
+    function renderCadenceCard(cfg) {
+      const container = document.getElementById(cfg.containerId);
+      if (!container) return;
+
+      const items = state.goals[cfg.bucketKey] || [];
+      const isCollapsed = !!state.preferences.collapsedCards[cfg.bucketKey];
+
+      let directDone = items.filter(i => i.completed).length;
+      let directTotal = items.length;
+
+      let combinedPct = 0;
+      if (directTotal > 0) {
+        let weightedScore = 0;
+        items.forEach(item => {
+          if (item.completed) {
+            weightedScore += 1;
+          } else if (cfg.bucketKey === 'monthly' || cfg.isCustom) {
+            const cStats = getLinkedChildStats(item.id);
+            if (cStats.totalChildren > 0) {
+              weightedScore += (cStats.completedChildren / cStats.totalChildren) * 0.85;
+            }
+          }
+        });
+        combinedPct = Math.round((weightedScore / directTotal) * 100);
+      }
+
+      // Target Date Countdown Badge for Custom Horizons
+      let countdownBadgeHtml = '';
+      if (cfg.isCustom && cfg.targetDate) {
+        const rem = daysUntilISO(cfg.targetDate);
+        if (rem !== null) {
+          const label = rem > 0
+            ? `${rem}d left (${formatShortMonthDay(cfg.targetDate)})`
+            : rem === 0
+              ? 'Target date today'
+              : `${Math.abs(rem)}d past target`;
+          countdownBadgeHtml = `
+            <span class="inline-block mt-1 font-mono text-[10px] px-1.5 py-0.5 bg-paper border border-brass/50 text-brass rounded-sm">
+              ⏳ ${escapeHtml(label)}
+            </span>
+          `;
+        }
+      }
+
+      const isRenamingTitle = cfg.isCustom && editingHorizonTitleId === cfg.bucketKey;
+
+      const headerTitleHtml = isRenamingTitle
+        ? `
+          <div class="flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">
+            <input
+              type="text"
+              id="horizon-rename-input-${cfg.bucketKey}"
+              value="${escapeHtml(cfg.title)}"
+              onkeydown="handleHorizonRenameKey(event, '${cfg.bucketKey}')"
+              class="bg-cardstock border border-espresso px-2 py-0.5 font-display text-base font-bold text-espresso focus:outline-none rounded-sm"
+            />
+            <input
+              type="date"
+              id="horizon-date-input-${cfg.bucketKey}"
+              value="${escapeHtml(cfg.targetDate || '')}"
+              class="bg-cardstock border border-hairline px-2 py-0.5 font-mono text-[11px] text-espresso focus:outline-none rounded-sm"
+            />
+            <button onclick="saveHorizonRename('${cfg.bucketKey}')" class="font-mono text-[10px] px-2 py-1 bg-espresso text-paper rounded-sm">Save</button>
+          </div>
+        `
+        : `
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-bold ${cfg.accentClass}">${cfg.roman}.</span>
+            <h3 class="font-display text-lg font-bold text-espresso">${escapeHtml(cfg.title)}</h3>
+          </div>
+        `;
+
+      const sortedItems = [
+        ...items.filter(i => !i.completed),
+        ...items.filter(i => i.completed)
+      ];
+
+      let listHtml = '';
+      if (sortedItems.length === 0) {
+        listHtml = `
+          <li class="py-3 px-3 text-center border border-dashed border-hairline font-serif italic text-xs text-muted rounded-sm">
+            No entries inscribed in this horizon yet.
+          </li>
+        `;
+      } else {
+        listHtml = sortedItems.map(item => {
+          const isEditing = editingGoalState && editingGoalState.bucketKey === cfg.bucketKey && editingGoalState.goalId === item.id;
+          const parentBadge = item.parentId ? getParentBadgeLabel(item.parentId) : '';
+          const childStats = (cfg.bucketKey === 'monthly' || cfg.isCustom) ? getLinkedChildStats(item.id) : { totalChildren: 0, completedChildren: 0 };
+
+          if (isEditing) {
+            return `
+              <li class="p-2 bg-cardstock border border-espresso rounded-sm space-y-1.5">
+                <input
+                  type="text"
+                  id="inline-edit-${item.id}"
+                  value="${escapeHtml(item.text)}"
+                  onkeydown="handleInlineEditKey(event, '${cfg.bucketKey}', '${item.id}')"
+                  class="w-full bg-paper border border-hairline px-2 py-1 font-serif text-xs text-espresso focus:outline-none rounded-sm"
+                />
+                <div class="flex items-center justify-between gap-2">
+                  ${cfg.parentLevel ? `
+                    <select id="inline-edit-parent-${item.id}" class="flex-1 bg-paper border border-hairline px-1.5 py-1 font-mono text-[10px] text-sepia rounded-sm">
+                      ${buildParentOptionsHtml(cfg.parentLevel, item.parentId)}
+                    </select>
+                  ` : '<span></span>'}
+                  <div class="flex items-center gap-1 font-mono text-[10px]">
+                    <button onclick="saveInlineEdit('${cfg.bucketKey}', '${item.id}')" class="px-2 py-1 bg-espresso text-paper rounded-sm">Save</button>
+                    <button onclick="cancelInlineEdit()" class="px-1.5 py-1 text-muted hover:text-espresso">Esc</button>
+                  </div>
+                </div>
+              </li>
+            `;
+          }
+
+          return `
+            <li class="group flex items-start justify-between gap-2 py-1.5 border-b border-hairline/50 last:border-b-0">
+              <div class="flex items-start gap-2 flex-1 min-w-0">
+                <input
+                  type="checkbox"
+                  class="ink-checkbox mt-0.5"
+                  ${item.completed ? 'checked' : ''}
+                  onchange="toggleGoalCompletion('${cfg.bucketKey}', '${item.id}')"
+                />
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      onclick="startInlineEdit('${cfg.bucketKey}', '${item.id}')"
+                      class="font-serif text-xs leading-relaxed cursor-text break-words ${item.completed ? 'task-done-text' : 'text-espresso'}"
+                    >
+                      ${escapeHtml(item.text)}
+                    </span>
+                    ${childStats.totalChildren > 0 ? `
+                      <span
+                        title="${childStats.completedChildren} of ${childStats.totalChildren} linked child tasks completed"
+                        class="inline-block font-mono text-[10px] px-1.5 py-0.2 bg-cardstock border border-sage/40 text-sage rounded-sm"
+                      >
+                        ↗ ${childStats.completedChildren}/${childStats.totalChildren} linked
+                      </span>
+                    ` : ''}
+                  </div>
+                  ${parentBadge ? `
+                    <span class="inline-block mt-0.5 font-mono text-[10px] text-muted">
+                      ↳ ${escapeHtml(parentBadge)}
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0 font-mono text-[11px]">
+                <button onclick="startInlineEdit('${cfg.bucketKey}', '${item.id}')" title="Edit" class="px-1 text-muted hover:text-espresso">✎</button>
+                <button onclick="deleteGoalItem('${cfg.bucketKey}', '${item.id}')" title="Delete" class="px-1 text-muted hover:text-crimson">×</button>
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      const customActionsHtml = cfg.isCustom ? `
+        <div class="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px]" onclick="event.stopPropagation()">
+          <button onclick="startHorizonRename('${cfg.bucketKey}')" class="text-muted hover:text-espresso underline underline-offset-2">Edit Horizon / Date</button>
+          <span class="text-hairline">•</span>
+          <button onclick="confirmDeleteCustomHorizon('${cfg.bucketKey}')" class="text-muted hover:text-crimson underline underline-offset-2">Remove</button>
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        <!-- Accordion Header -->
+        <div
+          onclick="toggleCardAccordion('${cfg.bucketKey}')"
+          class="p-4 bg-cardstock/55 hover:bg-cardstock cursor-pointer transition-colors select-none"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              ${headerTitleHtml}
+              <p class="font-serif italic text-[11px] text-muted mt-0.5">${escapeHtml(cfg.subtitle)}</p>
+              ${countdownBadgeHtml}
+              ${customActionsHtml}
+            </div>
+            <div class="flex items-center gap-3 shrink-0 font-mono">
+              <div class="text-right">
+                <span class="text-xs font-bold text-espresso">${directDone}/${directTotal}</span>
+                <span class="block text-[10px] text-muted">${combinedPct}%</span>
+              </div>
+              <span class="text-xs text-sepia w-4 text-center">${isCollapsed ? '+' : '−'}</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-[3px] bg-paper border border-hairline/70 mt-3 overflow-hidden">
+            <div class="h-full bg-sage transition-all duration-300" style="width: ${combinedPct}%"></div>
+          </div>
+        </div>
+
+        <!-- Accordion Body -->
+        <div class="${isCollapsed ? 'hidden' : 'p-4 border-t border-hairline bg-paper'}">
+          <ul class="space-y-1 mb-3.5 max-h-[260px] overflow-y-auto pr-1">
+            ${listHtml}
+          </ul>
+
+          <form onsubmit="handleAddHorizonGoal(event, '${cfg.bucketKey}')" class="pt-2 border-t border-hairline space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input
+                type="text"
+                id="add-input-${cfg.bucketKey}"
+                placeholder="Add objective..."
+                required
+                class="flex-1 bg-cardstock border border-hairline focus:border-espresso focus:outline-none px-2.5 py-1.5 font-serif text-xs text-espresso placeholder:italic placeholder:text-muted rounded-sm"
+              />
+              <button
+                type="submit"
+                class="px-3 py-1.5 bg-cardstock border border-espresso text-espresso hover:bg-espresso hover:text-paper font-mono text-[11px] uppercase tracking-wider transition-colors shrink-0 rounded-sm"
+              >
+                + Add
+              </button>
+            </div>
+            ${cfg.parentLevel ? `
+              <div>
+                <select
+                  id="add-parent-${cfg.bucketKey}"
+                  class="w-full bg-cardstock/70 border border-hairline focus:border-espresso focus:outline-none px-2 py-1 font-mono text-[10px] text-sepia rounded-sm"
+                >
+                  ${buildParentOptionsHtml(cfg.parentLevel, '')}
+                </select>
+              </div>
+            ` : ''}
+          </form>
+        </div>
+      `;
+    }
+
+    function handleAddHorizonGoal(event, bucketKey) {
+      event.preventDefault();
+      const input = document.getElementById(`add-input-${bucketKey}`);
+      const parentSelect = document.getElementById(`add-parent-${bucketKey}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.goals[bucketKey]) state.goals[bucketKey] = [];
+      state.goals[bucketKey].push({
+        id: `g-${bucketKey}-${Date.now()}`,
+        text,
+        completed: false,
+        parentId: parentSelect ? parentSelect.value : ''
+      });
+
+      input.value = '';
+      playPenScratchSound(true);
+      saveState(true);
+      renderAllBlotterSections();
+      const refocused = document.getElementById(`add-input-${bucketKey}`);
+      if (refocused) refocused.focus();
+    }
+
+    /* -----------------------------------------------------------------------
+       SHARED GOAL ACTIONS (TOGGLE, INLINE EDIT, DELETE)
+       ----------------------------------------------------------------------- */
+    function toggleGoalCompletion(bucketKey, goalId) {
+      const list = state.goals[bucketKey] || [];
+      const item = list.find(g => g.id === goalId);
+      if (!item) return;
+
+      item.completed = !item.completed;
+      playPenScratchSound(item.completed);
+      saveState(true);
+      renderAllBlotterSections();
+    }
+
+    function deleteGoalItem(bucketKey, goalId) {
+      state.goals[bucketKey] = (state.goals[bucketKey] || []).filter(g => g.id !== goalId);
+
+      ['daily', 'weekly', 'monthly'].forEach(k => {
+        (state.goals[k] || []).forEach(child => {
+          if (child.parentId === goalId) child.parentId = '';
+        });
+      });
+
+      if (state.pomodoro.selectedTaskId === goalId) {
+        state.pomodoro.selectedTaskId = '';
+      }
+
+      saveState(true);
+      renderAllBlotterSections();
+    }
+
+    function startInlineEdit(bucketKey, goalId) {
+      editingGoalState = { bucketKey, goalId };
+      renderAllBlotterSections();
+    }
+
+    function cancelInlineEdit() {
+      editingGoalState = null;
+      renderAllBlotterSections();
+    }
+
+    function saveInlineEdit(bucketKey, goalId) {
+      const textInp = document.getElementById(`inline-edit-${goalId}`);
+      const parentSel = document.getElementById(`inline-edit-parent-${goalId}`);
+      if (!textInp) return;
+
+      const rawText = textInp.value.trim();
+      if (rawText) {
+        const list = state.goals[bucketKey] || [];
+        const item = list.find(g => g.id === goalId);
+        if (item) {
+          if (bucketKey === 'daily') {
+            const parsed = parseInlineTaskSyntax(rawText);
+            item.text = parsed.text;
+            if (parsed.priority) item.priority = true;
+            if (parsed.targetPips > 0) item.targetPips = parsed.targetPips;
+          } else {
+            item.text = rawText;
+          }
+          if (parentSel) item.parentId = parentSel.value;
+        }
+      }
+      editingGoalState = null;
+      saveState(true);
+      renderAllBlotterSections();
+    }
+
+    function handleInlineEditKey(event, bucketKey, goalId) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveInlineEdit(bucketKey, goalId);
+      } else if (event.key === 'Escape') {
+        cancelInlineEdit();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       VARIABLE CUSTOM HORIZONS MODAL & RENAME/DELETE
+       ----------------------------------------------------------------------- */
+    function openNewHorizonModal() {
+      const modal = document.getElementById('modal-new-horizon');
+      document.getElementById('new-horizon-title').value = '';
+      document.getElementById('new-horizon-subtitle').value = '';
+      document.getElementById('new-horizon-target-date').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('new-horizon-title').focus();
+    }
+
+    function closeNewHorizonModal() {
+      const modal = document.getElementById('modal-new-horizon');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewHorizon(event) {
+      event.preventDefault();
+      const title = document.getElementById('new-horizon-title').value.trim();
+      const subtitle = document.getElementById('new-horizon-subtitle').value.trim();
+      const targetDate = document.getElementById('new-horizon-target-date').value || '';
+      if (!title) return;
+
+      const newId = `h-${Date.now()}`;
+      state.customHorizons.push({
+        id: newId,
+        title,
+        subtitle: subtitle || 'Custom variable horizon',
+        targetDate
+      });
+      state.goals[newId] = [];
+
+      saveState(true);
+      closeNewHorizonModal();
+      renderAllBlotterSections();
+      showToast(`Created "${title}" horizon.`);
+    }
+
+    function startHorizonRename(horizonId) {
+      editingHorizonTitleId = horizonId;
+      renderHorizonStack();
+    }
+
+    function saveHorizonRename(horizonId) {
+      const inp = document.getElementById(`horizon-rename-input-${horizonId}`);
+      const dateInp = document.getElementById(`horizon-date-input-${horizonId}`);
+      if (inp && inp.value.trim()) {
+        const target = state.customHorizons.find(h => h.id === horizonId);
+        if (target) {
+          target.title = inp.value.trim();
+          if (dateInp) target.targetDate = dateInp.value || '';
+        }
+      }
+      editingHorizonTitleId = null;
+      saveState(true);
+      renderAllBlotterSections();
+    }
+
+    function handleHorizonRenameKey(event, horizonId) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveHorizonRename(horizonId);
+      } else if (event.key === 'Escape') {
+        editingHorizonTitleId = null;
+        renderHorizonStack();
+      }
+    }
+
+    function confirmDeleteCustomHorizon(horizonId) {
+      const target = state.customHorizons.find(h => h.id === horizonId);
+      if (!target) return;
+
+      openConfirmModal(
+        `Remove "${target.title}"?`,
+        'This will permanently delete this custom horizon card and all objectives inside it. Any linked daily or weekly tasks will simply be unlinked.',
+        () => {
+          const removedGoalIds = new Set((state.goals[horizonId] || []).map(g => g.id));
+          state.customHorizons = state.customHorizons.filter(h => h.id !== horizonId);
+          delete state.goals[horizonId];
+
+          ['daily', 'weekly', 'monthly'].forEach(k => {
+            (state.goals[k] || []).forEach(item => {
+              if (removedGoalIds.has(item.parentId)) item.parentId = '';
+            });
+          });
+
+          saveState(true);
+          renderAllBlotterSections();
+          showToast(`Removed "${target.title}".`);
+        }
+      );
+    }
+
+    function toRomanNumeral(num) {
+      const map = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+      return map[num - 1] || String(num);
+    }
+
+    /* -----------------------------------------------------------------------
+       POMODORO CHRONOMETER & MECHANICAL DIAL ENGINE
+       ----------------------------------------------------------------------- */
+    let chronoMode = 'focus';
+    let chronoSecondsLeft = (state.pomodoro.durations.focus || 25) * 60;
+    let chronoTotalSeconds = chronoSecondsLeft;
+    let chronoInterval = null;
+    let chronoRunning = false;
+
+    function initChronometerUI() {
+      const d = state.pomodoro.durations;
+      document.getElementById('cfg-focus-mins').value = d.focus;
+      document.getElementById('cfg-short-mins').value = d.short;
+      document.getElementById('cfg-long-mins').value = d.long;
+
+      document.getElementById('tab-label-focus').textContent = `${d.focus}m`;
+      document.getElementById('tab-label-short').textContent = `${d.short}m`;
+      document.getElementById('tab-label-long').textContent = `${d.long}m`;
+
+      document.getElementById('chrono-sessions-today').textContent = state.pomodoro.todaySessions || 0;
+      document.getElementById('chrono-mins-today').textContent = state.pomodoro.todayFocusMinutes || 0;
+
+      syncChronoTaskSelector();
+      updateChronoDisplay();
+    }
+
+    function syncChronoTaskSelector() {
+      const sel = document.getElementById('chrono-task-selector');
+      if (!sel) return;
+      const currentSelected = state.pomodoro.selectedTaskId || '';
+      const uncompletedDaily = (state.goals.daily || []).filter(t => !t.completed);
+
+      let html = '<option value="">— Unlinked Focus Session —</option>';
+      uncompletedDaily.forEach(task => {
+        const selectedAttr = task.id === currentSelected ? 'selected' : '';
+        html += `<option value="${escapeHtml(task.id)}" ${selectedAttr}>${escapeHtml(task.text)}</option>`;
+      });
+
+      sel.innerHTML = html;
+      if (currentSelected && !uncompletedDaily.some(t => t.id === currentSelected)) {
+        state.pomodoro.selectedTaskId = '';
+      }
+    }
+
+    function setChronoActiveTask(taskId) {
+      state.pomodoro.selectedTaskId = taskId;
+      saveState(false);
+      renderDailyLedger();
+    }
+
+    function pinTaskToChronometer(taskId) {
+      state.pomodoro.selectedTaskId = taskId;
+      saveState(false);
+      syncChronoTaskSelector();
+      renderDailyLedger();
+      showToast('Objective pinned to Desk Chronometer.');
+    }
+
+    function setChronoMode(mode) {
+      pauseChronometer();
+      chronoMode = mode;
+
+      document.querySelectorAll('.chrono-mode-tab').forEach(btn => {
+        btn.classList.remove('bg-espresso', 'text-paper', 'border-espresso');
+        btn.classList.add('bg-cardstock', 'text-sepia', 'border-hairline');
+      });
+
+      const activeTab = document.getElementById(`chrono-tab-${mode}`);
+      activeTab.classList.remove('bg-cardstock', 'text-sepia', 'border-hairline');
+      activeTab.classList.add('bg-espresso', 'text-paper', 'border-espresso');
+
+      const mins = state.pomodoro.durations[mode] || 25;
+      chronoSecondsLeft = mins * 60;
+      chronoTotalSeconds = chronoSecondsLeft;
+
+      const statusLabels = {
+        focus: 'Ready for Deep Work',
+        short: 'Short Rest Interval',
+        long: 'Extended Rest Interval'
+      };
+      document.getElementById('chrono-status-text').textContent = statusLabels[mode];
+      updateChronoDisplay();
+    }
+
+    function toggleChronometer() {
+      if (chronoRunning) {
+        pauseChronometer();
+      } else {
+        startChronometer();
+      }
+    }
+
+    function startChronometer() {
+      if (chronoRunning) return;
+      chronoRunning = true;
+
+      const btn = document.getElementById('btn-chrono-toggle');
+      btn.textContent = 'Pause';
+      btn.classList.remove('bg-crimson', 'border-crimson');
+      btn.classList.add('bg-espresso', 'border-espresso');
+
+      const runningLabels = {
+        focus: 'Chronometer Running — Focus',
+        short: 'Resting — Short Break',
+        long: 'Resting — Long Break'
+      };
+      document.getElementById('chrono-status-text').textContent = runningLabels[chronoMode];
+      updateChronoDisplay();
+
+      chronoInterval = setInterval(() => {
+        if (chronoSecondsLeft > 0) {
+          chronoSecondsLeft--;
+          updateChronoDisplay();
+        } else {
+          handleChronometerComplete();
+        }
+      }, 1000);
+    }
+
+    function pauseChronometer() {
+      chronoRunning = false;
+      clearInterval(chronoInterval);
+      chronoInterval = null;
+
+      const btn = document.getElementById('btn-chrono-toggle');
+      btn.textContent = 'Start';
+      btn.classList.remove('bg-espresso', 'border-espresso');
+      btn.classList.add('bg-crimson', 'border-crimson');
+
+      if (chronoSecondsLeft > 0 && chronoSecondsLeft < chronoTotalSeconds) {
+        document.getElementById('chrono-status-text').textContent = 'Paused';
+      }
+      updateChronoDisplay();
+    }
+
+    function resetChronometer() {
+      pauseChronometer();
+      const mins = state.pomodoro.durations[chronoMode] || 25;
+      chronoSecondsLeft = mins * 60;
+      chronoTotalSeconds = chronoSecondsLeft;
+
+      const statusLabels = {
+        focus: 'Ready for Deep Work',
+        short: 'Short Rest Interval',
+        long: 'Extended Rest Interval'
+      };
+      document.getElementById('chrono-status-text').textContent = statusLabels[chronoMode];
+      updateChronoDisplay();
+    }
+
+    function handleChronometerComplete() {
+      pauseChronometer();
+      playBrassBellChime();
+
+      if (chronoMode === 'focus') {
+        const completedMins = state.pomodoro.durations.focus || 25;
+        state.pomodoro.todaySessions = (state.pomodoro.todaySessions || 0) + 1;
+        state.pomodoro.todayFocusMinutes = (state.pomodoro.todayFocusMinutes || 0) + completedMins;
+
+        const linkedId = state.pomodoro.selectedTaskId;
+        let linkedTaskName = '';
+        if (linkedId) {
+          const targetTask = (state.goals.daily || []).find(t => t.id === linkedId);
+          if (targetTask) {
+            targetTask.pips = (targetTask.pips || 0) + 1;
+            targetTask.focusMins = (targetTask.focusMins || 0) + completedMins;
+            linkedTaskName = targetTask.text;
+          }
+        }
+
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        state.pomodoro.sessionLog.push({
+          time: nowTime,
+          taskId: linkedId || '',
+          mins: completedMins
+        });
+
+        document.getElementById('chrono-sessions-today').textContent = state.pomodoro.todaySessions;
+        document.getElementById('chrono-mins-today').textContent = state.pomodoro.todayFocusMinutes;
+
+        saveState(true);
+        renderDailyLedger();
+
+        showToast(
+          linkedTaskName
+            ? `Focus complete (+${completedMins}m stamped onto "${linkedTaskName}").`
+            : `Focus block complete (+${completedMins}m logged).`
+        );
+        setChronoMode('short');
+      } else {
+        showToast('Rest interval concluded. Ready for next focus block.');
+        setChronoMode('focus');
+      }
+    }
+
+    function updateChronoDisplay() {
+      const m = Math.floor(chronoSecondsLeft / 60);
+      const s = chronoSecondsLeft % 60;
+      const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('chrono-time-display').textContent = formatted;
+      document.title = chronoRunning
+        ? `(${formatted}) The Analog Desk Ledger`
+        : 'The Analog Desk Ledger — Goal Planner & Chronometer';
+
+      const pct = chronoTotalSeconds > 0 ? (chronoSecondsLeft / chronoTotalSeconds) * 100 : 0;
+      document.getElementById('chrono-progress-bar').style.width = `${pct}%`;
+
+      // Update Mechanical SVG Chronometer Dial Hand & Remaining Arc
+      const secInMinute = (60 - (chronoSecondsLeft % 60)) % 60;
+      const angle = secInMinute * 6;
+      const handEl = document.getElementById('chrono-second-hand');
+      if (handEl) handEl.setAttribute('transform', `rotate(${angle} 50 50)`);
+
+      const arcEl = document.getElementById('chrono-dial-arc');
+      if (arcEl) {
+        const circumference = 207.3;
+        const offset = circumference * (1 - pct / 100);
+        arcEl.setAttribute('stroke-dashoffset', offset.toFixed(1));
+      }
+
+      // Sync Mobile Bottom Action Bar Label
+      const mobileChronoLabel = document.getElementById('mobile-chrono-label');
+      if (mobileChronoLabel) {
+        mobileChronoLabel.textContent = `${chronoRunning ? '❚❚' : '▶'} ${formatted}`;
+      }
+    }
+
+    function toggleIntervalDrawer() {
+      const panel = document.getElementById('interval-drawer-panel');
+      const icon = document.getElementById('interval-drawer-icon');
+      const hidden = panel.classList.contains('hidden');
+      if (hidden) {
+        panel.classList.remove('hidden');
+        icon.textContent = '−';
+      } else {
+        panel.classList.add('hidden');
+        icon.textContent = '+';
+      }
+    }
+
+    function saveIntervalSettings() {
+      const f = Math.max(1, Math.min(120, parseInt(document.getElementById('cfg-focus-mins').value, 10) || 25));
+      const s = Math.max(1, Math.min(60, parseInt(document.getElementById('cfg-short-mins').value, 10) || 5));
+      const l = Math.max(1, Math.min(60, parseInt(document.getElementById('cfg-long-mins').value, 10) || 15));
+
+      state.pomodoro.durations = { focus: f, short: s, long: l };
+      document.getElementById('tab-label-focus').textContent = `${f}m`;
+      document.getElementById('tab-label-short').textContent = `${s}m`;
+      document.getElementById('tab-label-long').textContent = `${l}m`;
+
+      saveState(false);
+      if (!chronoRunning) {
+        resetChronometer();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       DAILY REFLECTION AUTO-SAVE (FREEFORM + GUIDED EVENING PROMPTS)
+       ----------------------------------------------------------------------- */
+    function applyReflectionModeUI() {
+      const isGuided = !!state.preferences.guidedReview;
+      const freePanel = document.getElementById('reflection-freeform-panel');
+      const guidedPanel = document.getElementById('reflection-guided-panel');
+      const toggleBtn = document.getElementById('btn-toggle-guided-review');
+
+      if (isGuided) {
+        freePanel.classList.add('hidden');
+        guidedPanel.classList.remove('hidden');
+        toggleBtn.textContent = 'Ruled Scratchpad';
+        toggleBtn.classList.add('bg-espresso', 'text-paper', 'border-espresso');
+      } else {
+        guidedPanel.classList.add('hidden');
+        freePanel.classList.remove('hidden');
+        toggleBtn.textContent = 'Guided Prompts';
+        toggleBtn.classList.remove('bg-espresso', 'text-paper', 'border-espresso');
+      }
+    }
+
+    function toggleGuidedReviewMode() {
+      state.preferences.guidedReview = !state.preferences.guidedReview;
+      applyReflectionModeUI();
+      saveState(false);
+    }
+
+    function initReflectionScratchpad() {
+      const textarea = document.getElementById('daily-reflection-input');
+      const winInp = document.getElementById('guided-win-input');
+      const lessonInp = document.getElementById('guided-lesson-input');
+      const tomorrowInp = document.getElementById('guided-tomorrow-input');
+      const statusEl = document.getElementById('reflection-save-status');
+
+      textarea.value = state.notes || '';
+      winInp.value = state.guidedNotes?.win || '';
+      lessonInp.value = state.guidedNotes?.lesson || '';
+      tomorrowInp.value = state.guidedNotes?.tomorrow || '';
+      applyReflectionModeUI();
+
+      let debounceTimer = null;
+      const triggerSave = () => {
+        statusEl.textContent = 'Inscribing...';
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          state.notes = textarea.value;
+          state.guidedNotes = {
+            win: winInp.value,
+            lesson: lessonInp.value,
+            tomorrow: tomorrowInp.value
+          };
+          saveState(true);
+          statusEl.textContent = 'Saved';
+        }, 350);
+      };
+
+      textarea.addEventListener('input', triggerSave);
+      winInp.addEventListener('input', triggerSave);
+      lessonInp.addEventListener('input', triggerSave);
+      tomorrowInp.addEventListener('input', triggerSave);
+    }
+
+    /* -----------------------------------------------------------------------
+       ARCHIVING & RECORDS VIEW (60-DAY MATRIX + STRATEGIC FOCUS ALLOCATION)
+       ----------------------------------------------------------------------- */
+    function composeEffectiveRecordNotes(stateObj) {
+      const free = (stateObj.notes || '').trim();
+      const g = stateObj.guidedNotes || {};
+      const guidedParts = [];
+      if (g.win && g.win.trim()) guidedParts.push(`• Key Win: ${g.win.trim()}`);
+      if (g.lesson && g.lesson.trim()) guidedParts.push(`• Lesson: ${g.lesson.trim()}`);
+      if (g.tomorrow && g.tomorrow.trim()) guidedParts.push(`• First Step Tomorrow: ${g.tomorrow.trim()}`);
+
+      if (stateObj.preferences?.guidedReview && guidedParts.length > 0) {
+        return guidedParts.join('\n') + (free ? `\n\n${free}` : '');
+      }
+      return free || guidedParts.join('\n');
+    }
+
+    function buildTodaySnapshotObject(stateObj, dateISO) {
+      const dailyTasks = (stateObj.goals.daily || []).map(t => ({
+        text: t.text,
+        completed: !!t.completed,
+        pips: t.pips || 0,
+        focusMins: t.focusMins || ((t.pips || 0) * (stateObj.pomodoro?.durations?.focus || 25)),
+        parentLabel: getParentBadgeLabel(t.parentId, stateObj)
+      }));
+
+      const horizonSnapshot = [];
+      (stateObj.customHorizons || []).forEach(ch => {
+        const list = stateObj.goals[ch.id] || [];
+        horizonSnapshot.push({
+          title: ch.title,
+          completed: list.filter(i => i.completed).length,
+          total: list.length
+        });
+      });
+
+      ['monthly', 'weekly'].forEach(key => {
+        const list = stateObj.goals[key] || [];
+        horizonSnapshot.push({
+          title: key === 'monthly' ? 'Monthly Objectives' : 'Weekly Targets',
+          completed: list.filter(i => i.completed).length,
+          total: list.length
+        });
+      });
+
+      return {
+        date: dateISO,
+        focusMinutes: stateObj.pomodoro?.todayFocusMinutes || 0,
+        pomodoroSessions: stateObj.pomodoro?.todaySessions || 0,
+        notes: composeEffectiveRecordNotes(stateObj),
+        dailyTasks,
+        horizonSnapshot
+      };
+    }
+
+    function snapshotTodayRecord(notify = false) {
+      const today = toLocalISO();
+      state.records[today] = buildTodaySnapshotObject(state, today);
+      selectedArchiveDate = today;
+      saveState(false);
+
+      if (activeWorkspaceView === 'records') {
+        renderArchiveWorkspace();
+      }
+      if (notify) {
+        showToast(`Today's ledger snapshot archived (${formatShortMonthDay(today)}).`);
+      }
+    }
+
+    function renderArchiveWorkspace() {
+      const today = toLocalISO();
+      state.records[today] = buildTodaySnapshotObject(state, today);
+
+      renderConsistencyMatrix();
+      renderStrategicFocusAllocation();
+      renderArchiveDetailCard(selectedArchiveDate);
+    }
+
+    function renderStrategicFocusAllocation() {
+      const barEl = document.getElementById('focus-allocation-bar');
+      const legendEl = document.getElementById('focus-allocation-legend');
+      const totalEl = document.getElementById('focus-allocation-total');
+      if (!barEl || !legendEl || !totalEl) return;
+
+      const bucketTotals = {};
+      let grandTotalMins = 0;
+
+      Object.values(state.records || {}).forEach(rec => {
+        let attributedMins = 0;
+        (rec.dailyTasks || []).forEach(t => {
+          const mins = t.focusMins || 0;
+          if (mins > 0) {
+            attributedMins += mins;
+            const category = t.parentLabel
+              ? t.parentLabel.split(':')[0].trim()
+              : 'Unlinked Daily Work';
+            bucketTotals[category] = (bucketTotals[category] || 0) + mins;
+          }
+        });
+
+        const unattributed = Math.max(0, (rec.focusMinutes || 0) - attributedMins);
+        if (unattributed > 0) {
+          bucketTotals['Unlinked Daily Work'] = (bucketTotals['Unlinked Daily Work'] || 0) + unattributed;
+        }
+        grandTotalMins += Math.max(rec.focusMinutes || 0, attributedMins);
+      });
+
+      totalEl.textContent = `${grandTotalMins} mins total`;
+
+      if (grandTotalMins === 0) {
+        barEl.innerHTML = '<div class="w-full h-full bg-cardstock"></div>';
+        legendEl.innerHTML = '<span class="italic text-muted">Complete Pomodoro blocks linked to your goals to visualize horizon focus allocation.</span>';
+        return;
+      }
+
+      const palette = ['bg-brass', 'bg-sage', 'bg-espresso', 'bg-crimson', 'bg-muted'];
+      const entries = Object.entries(bucketTotals).sort((a, b) => b[1] - a[1]);
+
+      barEl.innerHTML = entries.map(([label, mins], idx) => {
+        const pct = ((mins / grandTotalMins) * 100).toFixed(1);
+        const colorClass = palette[idx % palette.length];
+        return `<div class="${colorClass} h-full transition-all" style="width: ${pct}%" title="${escapeHtml(label)}: ${mins}m (${pct}%)"></div>`;
+      }).join('');
+
+      legendEl.innerHTML = entries.map(([label, mins], idx) => {
+        const pct = Math.round((mins / grandTotalMins) * 100);
+        const colorClass = palette[idx % palette.length];
+        return `
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 inline-block ${colorClass} rounded-[1px]"></span>
+            <span>${escapeHtml(label)}: <strong class="text-espresso">${mins}m</strong> (${pct}%)</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderConsistencyMatrix() {
+      const grid = document.getElementById('consistency-matrix-grid');
+      const streakEl = document.getElementById('archive-streak-summary');
+
+      const days = [];
+      let activeDaysCount = 0;
+      let totalMatrixFocusMins = 0;
+
+      for (let i = 59; i >= 0; i--) {
+        const iso = offsetDaysISO(-i);
+        const rec = state.records[iso];
+        let pct = null;
+        let focusMins = 0;
+        let doneCount = 0;
+        let totalCount = 0;
+
+        if (rec && Array.isArray(rec.dailyTasks) && rec.dailyTasks.length > 0) {
+          totalCount = rec.dailyTasks.length;
+          doneCount = rec.dailyTasks.filter(t => t.completed).length;
+          pct = Math.round((doneCount / totalCount) * 100);
+          focusMins = rec.focusMinutes || 0;
+          if (doneCount > 0 || focusMins > 0) activeDaysCount++;
+          totalMatrixFocusMins += focusMins;
+        } else if (rec && (rec.focusMinutes || 0) > 0) {
+          pct = 0;
+          focusMins = rec.focusMinutes;
+          activeDaysCount++;
+          totalMatrixFocusMins += focusMins;
+        }
+
+        days.push({ iso, pct, focusMins, doneCount, totalCount });
+      }
+
+      streakEl.textContent = `${activeDaysCount} Active Days • ${totalMatrixFocusMins} Focus Mins (Last 60d)`;
+
+      grid.innerHTML = days.map(d => {
+        let cellStyle = 'bg-parchment border border-hairline';
+        if (d.pct !== null) {
+          if (d.pct === 100) {
+            cellStyle = 'bg-sage border-2 border-brass';
+          } else if (d.pct >= 50) {
+            cellStyle = 'bg-[#7D9681] border border-sage';
+          } else if (d.pct > 0 || d.focusMins > 0) {
+            cellStyle = 'bg-[#C7D3C5] border border-sage/50';
+          }
+        }
+
+        const isSelected = selectedArchiveDate === d.iso;
+        const selectedRing = isSelected ? 'ring-2 ring-espresso ring-offset-1 ring-offset-paper' : '';
+        const summaryText = d.pct === null
+          ? `${formatDisplayDate(d.iso, false)} — No entries recorded`
+          : `${formatDisplayDate(d.iso, false)} — ${d.pct}% (${d.doneCount}/${d.totalCount} tasks) • ${d.focusMins}m focus`;
+
+        return `
+          <button
+            type="button"
+            onclick="selectArchiveDate('${d.iso}')"
+            onmouseenter="document.getElementById('matrix-hover-readout').firstElementChild.textContent = '${escapeHtml(summaryText)}'"
+            title="${escapeHtml(summaryText)}"
+            class="aspect-square w-full ${cellStyle} ${selectedRing} hover:scale-110 transition-transform rounded-[2px] flex items-center justify-center relative"
+            aria-label="${escapeHtml(summaryText)}"
+          >
+            ${d.iso === toLocalISO() ? '<span class="w-1 h-1 rounded-full bg-espresso"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectArchiveDate(dateISO) {
+      if (!dateISO) return;
+      selectedArchiveDate = dateISO;
+      document.getElementById('archive-date-picker').value = dateISO;
+      renderConsistencyMatrix();
+      renderArchiveDetailCard(dateISO);
+    }
+
+    function stepRecordDate(deltaDays) {
+      const [y, m, d] = (selectedArchiveDate || toLocalISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      selectArchiveDate(toLocalISO(dt));
+    }
+
+    function copyArchiveMissedToToday(dateISO) {
+      const rec = state.records[dateISO];
+      if (!rec || !Array.isArray(rec.dailyTasks)) return;
+
+      const missed = rec.dailyTasks.filter(t => !t.completed);
+      if (missed.length === 0) {
+        showToast('No missed tasks on that date.');
+        return;
+      }
+
+      const existing = new Set((state.goals.daily || []).map(t => t.text.trim().toLowerCase()));
+      let addedCount = 0;
+
+      missed.forEach((item, idx) => {
+        if (!existing.has(item.text.trim().toLowerCase())) {
+          state.goals.daily.unshift({
+            id: `g-d-copy-${Date.now()}-${idx}`,
+            text: item.text,
+            completed: false,
+            priority: false,
+            parentId: '',
+            pips: 0,
+            targetPips: 0,
+            focusMins: 0
+          });
+          addedCount++;
+        }
+      });
+
+      saveState(true);
+      if (addedCount > 0) {
+        showToast(`Copied ${addedCount} task(s) to today's Daily Ledger.`);
+      } else {
+        showToast('Those tasks are already on today’s Daily Ledger.');
+      }
+    }
+
+    function renderArchiveDetailCard(dateISO) {
+      const container = document.getElementById('archive-detail-container');
+      const picker = document.getElementById('archive-date-picker');
+      if (picker) picker.value = dateISO;
+
+      const rec = state.records[dateISO];
+      if (!rec) {
+        container.innerHTML = `
+          <div class="py-12 px-4 text-center border border-dashed border-hairline bg-cardstock/40 rounded-sm">
+            <span class="font-mono text-xs uppercase tracking-widest text-muted block mb-1">Blank Folio</span>
+            <h3 class="font-display text-xl font-bold text-espresso mb-2">${formatDisplayDate(dateISO, true)}</h3>
+            <p class="font-serif italic text-xs text-sepia max-w-md mx-auto">
+              No daily ledger or focus blocks were recorded on this date. Select any shaded square in the 60-day matrix above to inspect an archived day.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const tasks = rec.dailyTasks || [];
+      const completed = tasks.filter(t => t.completed);
+      const missed = tasks.filter(t => !t.completed);
+      const rate = tasks.length === 0 ? 0 : Math.round((completed.length / tasks.length) * 100);
+
+      const completedHtml = completed.length > 0
+        ? completed.map(t => {
+            const pips = t.pips || 0;
+            const mins = t.focusMins || 0;
+            return `
+              <li class="py-2 border-b border-hairline/50 last:border-b-0 flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2">
+                  <span class="font-mono text-sage font-bold shrink-0">✓</span>
+                  <div>
+                    <span class="font-serif text-xs text-espresso">${escapeHtml(t.text)}</span>
+                    ${t.parentLabel ? `<span class="block font-mono text-[10px] text-muted mt-0.5">↳ ${escapeHtml(t.parentLabel)}</span>` : ''}
+                  </div>
+                </div>
+                ${pips > 0 ? `
+                  <span class="font-mono text-[10px] text-brass bg-paper border border-brass/40 px-1.5 py-0.5 shrink-0 rounded-sm">
+                    ${'•'.repeat(Math.min(pips, 6))} ${mins}m
+                  </span>
+                ` : ''}
+              </li>
+            `;
+          }).join('')
+        : '<li class="py-3 font-serif italic text-xs text-muted">No objectives marked complete on this date.</li>';
+
+      const missedHtml = missed.length > 0
+        ? missed.map(t => `
+            <li class="py-2 border-b border-hairline/50 last:border-b-0 flex items-start gap-2">
+              <span class="font-mono text-crimson font-bold shrink-0">✕</span>
+              <div>
+                <span class="font-serif text-xs text-sepia">${escapeHtml(t.text)}</span>
+                ${t.parentLabel ? `<span class="block font-mono text-[10px] text-muted mt-0.5">↳ ${escapeHtml(t.parentLabel)}</span>` : ''}
+              </div>
+            </li>
+          `).join('')
+        : '<li class="py-3 font-serif italic text-xs text-sage">All scheduled tasks were fulfilled on this date.</li>';
+
+      const horizonsHtml = (rec.horizonSnapshot || []).map(h => `
+        <div class="px-3 py-1.5 bg-cardstock border border-hairline font-mono text-[11px] rounded-sm">
+          <span class="text-sepia">${escapeHtml(h.title)}:</span>
+          <span class="font-bold text-espresso ml-1">${h.completed}/${h.total}</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-hairline pb-4 mb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-brass">Archived Folio</span>
+              ${dateISO === toLocalISO() ? '<span class="font-mono text-[10px] px-1.5 py-0.5 bg-sage text-paper rounded-sm">Today (Live)</span>' : ''}
+            </div>
+            <h3 class="font-display text-2xl font-bold text-espresso mt-0.5">${formatDisplayDate(dateISO, true)}</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 bg-cardstock border border-hairline px-4 py-2.5 font-mono text-xs rounded-sm">
+            <div>
+              <span class="text-[10px] uppercase text-muted block">Completion Rate</span>
+              <span class="font-bold text-espresso">${rate}% (${completed.length}/${tasks.length})</span>
+            </div>
+            <div class="h-7 w-[1px] bg-hairline"></div>
+            <div>
+              <span class="text-[10px] uppercase text-muted block">Focus Logged</span>
+              <span class="font-bold text-brass">${rec.focusMinutes || 0} mins</span>
+            </div>
+            <div class="h-7 w-[1px] bg-hairline"></div>
+            <div>
+              <span class="text-[10px] uppercase text-muted block">Pomodoros</span>
+              <span class="font-bold text-espresso">${rec.pomodoroSessions || 0} blocks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <div class="bg-cardstock/55 border border-hairline p-4 rounded-sm">
+            <div class="flex items-center justify-between border-b border-hairline pb-2 mb-2">
+              <h4 class="font-mono text-xs uppercase tracking-wider font-bold text-sage">
+                Completed Objectives (${completed.length})
+              </h4>
+            </div>
+            <ul>${completedHtml}</ul>
+          </div>
+
+          <div class="bg-cardstock/55 border border-hairline p-4 rounded-sm">
+            <div class="flex items-center justify-between border-b border-hairline pb-2 mb-2">
+              <h4 class="font-mono text-xs uppercase tracking-wider font-bold text-crimson">
+                Missed / Unfinished (${missed.length})
+              </h4>
+              ${missed.length > 0 && dateISO !== toLocalISO() ? `
+                <button
+                  onclick="copyArchiveMissedToToday('${dateISO}')"
+                  class="font-mono text-[10px] uppercase px-2 py-0.5 bg-paper border border-espresso text-espresso hover:bg-espresso hover:text-paper transition-colors rounded-sm"
+                >
+                  Copy Missed to Today
+                </button>
+              ` : ''}
+            </div>
+            <ul>${missedHtml}</ul>
+          </div>
+        </div>
+
+        ${horizonsHtml ? `
+          <div class="mb-5">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted block mb-2">Horizon &amp; Cadence Standing on This Date</span>
+            <div class="flex flex-wrap gap-2">${horizonsHtml}</div>
+          </div>
+        ` : ''}
+
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted block mb-1.5">Archived Daily Reflection</span>
+          <div class="bg-cardstock/60 border border-hairline p-4 font-serif text-xs text-espresso leading-relaxed whitespace-pre-wrap rounded-sm">
+            ${rec.notes ? escapeHtml(rec.notes) : '<span class="italic text-muted">No written reflection recorded on this date.</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+       ARCHIVAL DATA PORTABILITY (EXPORT .MD, EXPORT .JSON, IMPORT .JSON, RESET)
+       ----------------------------------------------------------------------- */
+    function exportMarkdownJournal() {
+      const today = toLocalISO();
+      state.records[today] = buildTodaySnapshotObject(state, today);
+
+      const lines = [];
+      lines.push('# The Analog Desk Ledger — Archival Export');
+      lines.push(`Exported on: ${formatDisplayDate(today, true)}`);
+      lines.push('');
+      lines.push('---');
+      lines.push('');
+      lines.push('## I. Long-Term Horizons & Cadence');
+      lines.push('');
+
+      getAllGoalBuckets().forEach(b => {
+        if (b.key === 'daily') return;
+        lines.push(`### ${b.title}`);
+        const list = state.goals[b.key] || [];
+        if (list.length === 0) {
+          lines.push('_No entries recorded._');
+        } else {
+          list.forEach(g => {
+            const box = g.completed ? '[x]' : '[ ]';
+            const parent = g.parentId ? ` _(↳ ${getParentBadgeLabel(g.parentId)})_` : '';
+            lines.push(`- ${box} ${g.text}${parent}`);
+          });
+        }
+        lines.push('');
+      });
+
+      lines.push('---');
+      lines.push('');
+      lines.push('## II. Chronological Daily Records');
+      lines.push('');
+
+      const sortedDates = Object.keys(state.records).sort((a, b) => b.localeCompare(a));
+      sortedDates.forEach(dateKey => {
+        const rec = state.records[dateKey];
+        const tasks = rec.dailyTasks || [];
+        const done = tasks.filter(t => t.completed).length;
+        lines.push(`### ${formatDisplayDate(dateKey, true)} (${done}/${tasks.length} Done • ${rec.focusMinutes || 0} Focus Mins)`);
+        if (tasks.length > 0) {
+          tasks.forEach(t => {
+            const box = t.completed ? '[x]' : '[ ]';
+            const focusNote = (t.pips || 0) > 0 ? ` [${t.pips} Pomodoro / ${t.focusMins}m]` : '';
+            lines.push(`- ${box} ${t.text}${focusNote}`);
+          });
+        }
+        if (rec.notes && rec.notes.trim()) {
+          lines.push('');
+          lines.push(`> **Reflection:** ${rec.notes.trim().replace(/\n/g, '\n> ')}`);
+        }
+        lines.push('');
+      });
+
+      downloadBlob(lines.join('\n'), `analog-desk-ledger-${today}.md`, 'text/markdown;charset=utf-8');
+      showToast('Markdown archival journal exported.');
+    }
+
+    function exportJsonBackup() {
+      const today = toLocalISO();
+      state.records[today] = buildTodaySnapshotObject(state, today);
+      const payload = JSON.stringify(state, null, 2);
+      downloadBlob(payload, `analog-desk-backup-${today}.json`, 'application/json');
+      showToast('JSON backup downloaded.');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.goals || !parsed.records) {
+            throw new Error('Invalid ledger backup structure');
+          }
+          state = parsed;
+          applyPaperTheme(state.preferences?.theme || 'parchment');
+          saveState(false);
+          initChronometerUI();
+          initReflectionScratchpad();
+          renderAllBlotterSections();
+          if (activeWorkspaceView === 'records') renderArchiveWorkspace();
+          showToast('Ledger backup restored successfully.');
+        } catch (err) {
+          showToast('Could not import file — invalid JSON backup format.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function confirmResetLedger() {
+      openConfirmModal(
+        'Clear Sample Data & Reset Ledger?',
+        'This will clear all sample horizons, tasks, and historical records to give you a completely blank desk ledger. Export a backup first if you wish to save existing entries.',
+        () => {
+          const today = toLocalISO();
+          const currentTheme = state.preferences?.theme || 'parchment';
+          state = {
+            lastActiveDate: today,
+            preferences: {
+              theme: currentTheme,
+              penAudio: true,
+              zenMode: false,
+              guidedReview: false,
+              collapsedCards: {}
+            },
+            customHorizons: [
+              { id: 'h-6m', title: '6-Month Horizon', subtitle: 'Variable long-term endeavors & milestones', targetDate: '' }
+            ],
+            goals: {
+              'h-6m': [],
+              monthly: [],
+              weekly: [],
+              daily: []
+            },
+            notes: '',
+            guidedNotes: { win: '', lesson: '', tomorrow: '' },
+            pomodoro: {
+              durations: { focus: 25, short: 5, long: 15 },
+              selectedTaskId: '',
+              todaySessions: 0,
+              todayFocusMinutes: 0,
+              sessionLog: []
+            },
+            records: {}
+          };
+          saveState(true);
+          initChronometerUI();
+          initReflectionScratchpad();
+          renderAllBlotterSections();
+          if (activeWorkspaceView === 'records') renderArchiveWorkspace();
+          showToast('Ledger reset to a clean blank slate.');
+        }
+      );
+    }
+
+    /* -----------------------------------------------------------------------
+       CONFIRMATION MODAL & TOAST HELPERS
+       ----------------------------------------------------------------------- */
+    function openConfirmModal(title, body, onConfirm) {
+      const modal = document.getElementById('modal-confirm');
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-body').textContent = body;
+      const btn = document.getElementById('confirm-modal-action-btn');
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('desk-toast');
+      el.textContent = message;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 3600);
+    }
+
+    /* -----------------------------------------------------------------------
+       KEYBOARD SHORTCUTS ('N' FOR DAILY QUICK-ADD, 'SPACE' FOR CHRONOMETER)
+       ----------------------------------------------------------------------- */
+    document.addEventListener('keydown', event => {
+      const tag = (event.target.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || event.target.isContentEditable;
+      if (isTyping) return;
+
+      const newHorizonOpen = !document.getElementById('modal-new-horizon').classList.contains('hidden');
+      const confirmOpen = !document.getElementById('modal-confirm').classList.contains('hidden');
+      const triageOpen = !document.getElementById('modal-morning-triage').classList.contains('hidden');
+      if (newHorizonOpen || confirmOpen || triageOpen) return;
+
+      if (event.key === 'n' || event.key === 'N') {
+        event.preventDefault();
+        if (activeWorkspaceView !== 'blotter') {
+          switchWorkspaceView('blotter');
+        }
+        const quickInput = document.getElementById('daily-quick-input');
+        if (quickInput) quickInput.focus();
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        toggleChronometer();
+      }
+    });
+
+    /* -----------------------------------------------------------------------
+       MASTER RENDER & INITIALIZATION
+       ----------------------------------------------------------------------- */
+    function renderAllBlotterSections() {
+      updateMastheadTelemetry();
+      renderDailyLedger();
+      renderHorizonStack();
+      syncChronoTaskSelector();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPaperTheme(state.preferences?.theme || 'parchment');
+      renderAllBlotterSections();
+      initChronometerUI();
+      initReflectionScratchpad();
+    });
+  </script>
+</body>
+</html>
